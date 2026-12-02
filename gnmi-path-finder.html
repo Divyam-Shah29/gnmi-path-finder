@@ -1927,7 +1927,8 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
       });
     });
     hits.sort(function (a, b) { return b.s - a.s || (a.it.path < b.it.path ? -1 : 1); });
-    PS.hitMods = new Set(hits.map(function (x) { return x.it.mod; }));
+    var strong = hits.filter(function (x) { return String(x.it.type || '').toLowerCase() !== 'boolean'; });
+    PS.hitMods = new Set((strong.length ? strong : hits).map(function (x) { return x.it.mod; }));
     $('pathCount').textContent = hits.length + ' match' + (hits.length === 1 ? '' : 'es');
     var waiting = S.groups.some(function (g) { return g.status === 'idle' || g.status === 'listing' || g.status === 'indexing'; });
     if (!hits.length && waiting) { res.appendChild(h('div', { class: 'empty', text: 'Waiting for the sources in step 2 to finish loading...' })); return; }
