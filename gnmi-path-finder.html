@@ -390,7 +390,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
     <div class="body grid2 s3grid">
       <div>
         <h3 style="margin:0 0 4px;font-size:14px">Find paths</h3>
-        <input type="text" id="pathQ" placeholder="for example cpu, in-octets, temperature, mac  (press / to jump here)" aria-label="Search paths" autocomplete="off" style="width:100%">
+        <input type="text" id="pathQ" placeholder="Search paths and models: cpu, in-octets, temperature, mac  (press / to jump here)" aria-label="Search paths" autocomplete="off" style="width:100%">
         <div class="topics" id="topicChips" aria-label="Topics that fill the search box"></div>
         <div class="row small" style="margin:6px 0;gap:10px"><label class="muted">Source <select id="pathGrp" aria-label="Limit results to one source"><option value="">All sources</option></select></label><span class="muted" id="pathCount"></span></div>
         <div class="row small muted" style="margin-bottom:6px;gap:8px"><span id="idxInfo"></span><button class="btn small" id="idxBtn" type="button" hidden>Load all models</button></div>
@@ -398,10 +398,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
 
       </div>
       <div>
-        <div class="row" style="margin-bottom:8px">
-          <input type="text" id="modFilter" placeholder="Filter models (for example interfaces, cpu, matm)" style="flex:1;min-width:200px" aria-label="Filter models">
-          <span class="chip" id="modCount"></span>
-        </div>
+        <div class="row" style="margin-bottom:8px"><h3 style="margin:0;font-size:14px;flex:1">Models</h3><span class="chip" id="modCount"></span></div>
         <div class="models" id="models"><div class="empty">No models yet.</div></div>
         <div id="viewer" style="margin-top:14px"></div>
       </div>
@@ -1408,7 +1405,6 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
 
   /* ---------------------------------------------------------------- step 3 */
   function renderAll() { renderGroups(); renderModels(); renderUsecases(); renderOutput(); }
-  $('modFilter').addEventListener('input', renderModels);
 
   function modStatus(m, g) {
     if (S.ws.has(m.name)) return 'ok';
@@ -1419,10 +1415,10 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
   function renderModels() {
     var box = $('models'); box.textContent = '';
     if (!S.caps) { box.appendChild(h('div', { class: 'empty', text: 'No models yet.' })); $('modCount').textContent = ''; return; }
-    var q = $('modFilter').value.trim().toLowerCase(), shown = 0;
+    var q = ($('pathQ').value || '').trim().toLowerCase(), shown = 0;
     S.groups.forEach(function (g) {
       g.models.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).forEach(function (m) {
-        if (q && m.name.toLowerCase().indexOf(q) < 0) return;
+        if (q && m.name.toLowerCase().indexOf(q) < 0 && !(PS && PS.hitMods && PS.hitMods.has(m.name))) return;
         shown++;
         var st = modStatus(m, g);
         var row = h('div', { class: 'model' + (S.active && S.active.name === m.name ? ' active' : ''), tabindex: '0', role: 'button', title: m.org || '' });
@@ -1919,6 +1915,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
     setIdxInfo('Searching ' + PS.idx.size + ' of ' + searchable + ' models' + (loaded < searchable ? ' (the rest are not loaded yet or not found in the selected release)' : ''));
     $('idxBtn').hidden = !(S.groups.some(function (g) { return g.status === 'ready' && !S.bulk.has(g.id); }));
     if (!q) {
+      PS.hitMods = null;
       $('pathCount').textContent = '';
       return;
     }
@@ -1930,6 +1927,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
       });
     });
     hits.sort(function (a, b) { return b.s - a.s || (a.it.path < b.it.path ? -1 : 1); });
+    PS.hitMods = new Set(hits.map(function (x) { return x.it.mod; }));
     $('pathCount').textContent = hits.length + ' match' + (hits.length === 1 ? '' : 'es');
     var waiting = S.groups.some(function (g) { return g.status === 'idle' || g.status === 'listing' || g.status === 'indexing'; });
     if (!hits.length && waiting) { res.appendChild(h('div', { class: 'empty', text: 'Waiting for the sources in step 2 to finish loading...' })); return; }
@@ -1951,6 +1949,8 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
       res.appendChild(more);
     }
   }
+  var _drawResults = drawResults;
+  drawResults = function (q) { _drawResults(q); renderModels(); };
   function syncResultChecks() {
     var res = $('pathRes'); if (!res) return;
     Array.prototype.forEach.call(res.querySelectorAll('input[data-id]'), function (cb) { cb.checked = S.sel.has(cb.getAttribute('data-id')); });
@@ -2505,7 +2505,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
     /* ---------------------------------------------------------------- saved settings (this browser only; never the password or the GitHub token) */
   (function () {
     var KEY = 'gpf.v1';
-    var FIELDS = ['cAddr', 'cPort', 'cUser', 'cTls', 'cCa', 'cSplit', 'cEnc', 'cKeys', 'cHide', 'ucOc', 'modFilter', 'pathQ', 'pathGrp', 'osVer', 'platform'];
+    var FIELDS = ['cAddr', 'cPort', 'cUser', 'cTls', 'cCa', 'cSplit', 'cEnc', 'cKeys', 'cHide', 'ucOc', 'pathQ', 'pathGrp', 'osVer', 'platform'];
     var ready = false, timer = null;
     function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
     function save() {
