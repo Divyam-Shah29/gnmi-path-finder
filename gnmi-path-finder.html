@@ -1,0 +1,2450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var __t=JSON.parse(localStorage.getItem("gpf.v1")||"{}").theme;if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
+<title>gNMI Path Finder</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --panel2:#f0f2f5; --line:#dfe3e8; --text:#1c2430; --muted:#5d6978;
+  --accent:#1f6feb; --accent-weak:#e3eefe; --ok:#1a7f37; --ok-weak:#dcf5e3; --warn:#9a6700; --warn-weak:#fff3cd; --bad:#c62828; --bad-weak:#fde7e7;
+  --code-bg:#0f1720; --code-text:#e6edf3; --star:#d4a000; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116; --panel:#161b22; --panel2:#1d242d; --line:#2b333d; --text:#e6edf3; --muted:#9aa7b4;
+  --accent:#58a6ff; --accent-weak:#12263f; --ok:#56d364; --ok-weak:#10271a; --warn:#e3b341; --warn-weak:#2b2310; --bad:#ff7b72; --bad-weak:#2f1514;
+  --code-bg:#090c10; --code-text:#e6edf3; --star:#e3b341; --shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#161b22; --panel2:#1d242d; --line:#2b333d; --text:#e6edf3; --muted:#9aa7b4;
+  --accent:#58a6ff; --accent-weak:#12263f; --ok:#56d364; --ok-weak:#10271a; --warn:#e3b341; --warn-weak:#2b2310; --bad:#ff7b72; --bad-weak:#2f1514;
+  --code-bg:#090c10; --code-text:#e6edf3; --star:#e3b341; --shadow:none;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.bar{max-width:1480px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:.2px}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-weak);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-weak);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-weak);color:var(--bad);border-color:transparent}
+.chip.acc{background:var(--accent-weak);color:var(--accent);border-color:transparent}
+.btn{border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{max-width:1480px;margin:0 auto;padding:0 20px 8px;display:flex;gap:6px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:8px;font-size:13.5px;color:var(--muted);text-decoration:none;border:1px solid transparent}
+.step b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel2);font-size:12px}
+.step.done{color:var(--text)}.step.done b{background:var(--ok);color:#fff}
+.step:hover{background:var(--panel2)}
+main{max-width:1480px;margin:0 auto;padding:18px 20px 80px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r,12px);box-shadow:var(--shadow);scroll-margin-top:calc(var(--hdr,112px) + 12px)}
+.card>h2{margin:0;padding:12px 18px;font-size:15.5px;font-weight:650;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;min-height:52px}
+.card>h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+.card .body{padding:16px 18px}
+.muted{color:var(--muted)}.small{font-size:13px}
+textarea#caps{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.notice{border-radius:8px;padding:9px 12px;font-size:13.5px;margin-top:10px;border:1px solid var(--line);background:var(--panel2)}
+.notice.warn{background:var(--warn-weak);color:var(--warn);border-color:transparent}
+.notice.bad{background:var(--bad-weak);color:var(--bad);border-color:transparent}
+.notice.ok{background:var(--ok-weak);color:var(--ok);border-color:transparent}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+select,input[type=text],input[type=password],input[type=number]{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 8px;min-width:0}
+.mono{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+.uc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:var(--panel)}
+.uc h4{margin:0 0 2px;font-size:14px}
+.uc p{margin:0 0 6px;color:var(--muted);font-size:12.5px}
+.uc .row{gap:6px}
+.models{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.model{display:flex;align-items:center;gap:8px;padding:5px 9px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.model:hover{background:var(--panel2)}.model.active{background:var(--accent-weak)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.load{background:var(--warn)}
+.tree{border:1px solid var(--line);border-radius:8px;max-height:560px;overflow:auto;padding:6px 4px;background:var(--panel)}
+.tree ul{list-style:none;margin:0;padding-left:18px}.tree>ul{padding-left:4px}
+.node{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:5px;font-size:13.5px}
+.node:hover{background:var(--panel2)}
+.node .tg{width:16px;text-align:center;cursor:pointer;color:var(--muted);user-select:none;flex:none}
+.node .nm{font-family:ui-monospace,Consolas,monospace}
+.node .ty{color:var(--muted);font-size:12px}
+.node .star{color:var(--star)}
+.node.sel{background:var(--accent-weak)}
+.tag{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.tag.list{color:var(--accent)}
+pre.out{background:var(--code-bg);color:var(--code-text);border-radius:10px;padding:14px;overflow:auto;font:12.5px/1.55 ui-monospace,Consolas,monospace;margin:0;white-space:pre}
+.pathbar{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);min-height:36px;word-break:break-all}
+.progress{height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:0;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:18px;display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+label.f input,label.f select{color:var(--text)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.sr{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== shell v2: layout, guided flow, polish ===== */
+:root{color-scheme:light;--hdr:112px;--r:12px;
+  --v-cisco:#1ba0d7;--v-openconfig:#7a5af8;--v-ietf:#7b8794;--v-juniper:#2da44e;--v-arista:#0e9aa7;--v-nokia:#1c4fa3;--v-huawei:#d8353b;--v-nvidia:#76b900;--v-other:#9aa7b4}
+:root[data-theme="dark"]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a:focus-visible,.model:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{flex:none;color:var(--accent)}
+.brand span{line-height:1.2}
+.btn{transition:background .15s,border-color .15s,filter .15s}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.chip{line-height:1.5}
+
+/* header extras */
+.loadbar{height:3px;overflow:hidden;background:transparent;position:relative}
+.loadbar i{position:absolute;top:0;bottom:0;width:35%;background:var(--accent);border-radius:3px;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{left:-35%}100%{left:100%}}
+.banner{max-width:1480px;margin:0 auto 8px;padding:7px 14px;border-radius:8px;background:var(--bad-weak);color:var(--bad);font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:calc(100% - 40px)}
+.banner[hidden],.loadbar[hidden]{display:none}
+
+/* step indicator */
+.step{transition:background .15s,color .15s}
+.step.active{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.step.active b{background:var(--accent);color:#fff}
+.step.done:not(.active) b{background:var(--ok);color:#fff}
+
+/* two-column layout on wide screens */
+.colmain{display:grid;gap:16px;min-width:0;align-content:start}
+.panel{min-width:0}
+@media(min-width:1100px){
+  main{grid-template-columns:minmax(0,1fr) minmax(390px,470px);align-items:start}
+  .panel{position:sticky;top:calc(var(--hdr,112px) + 12px);max-height:calc(100vh - var(--hdr,112px) - 24px);overflow:auto}
+  .panel>h2{position:sticky;top:0;background:var(--panel);z-index:2;border-radius:var(--r) var(--r) 0 0}
+  .s3grid{grid-template-columns:1fr}
+  .s3grid #usecases{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+  .s3grid #usecases .uc{margin:0}
+  .s3grid #usecases .empty{grid-column:1/-1}
+}
+@media(min-width:1560px){
+  .s3grid{grid-template-columns:minmax(260px,330px) 1fr}
+  .s3grid #usecases{display:block}
+  .s3grid #usecases .uc{margin-bottom:9px}
+}
+.panel.flash{animation:flash 1.1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
+
+/* guided flow: collapsible step cards */
+.card>h2 .ttl{flex:none}
+.card>h2 .sumline{flex:1;min-width:0;margin-left:6px;font-size:13px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card>h2 .sumline[hidden],.card>h2 .edit[hidden]{display:none}
+.card.collapsed>h2{border-bottom:0}
+.card.collapsed>.body{display:none}
+.card.is-done>h2 .n{background:var(--ok);font-size:0}
+.card.is-done>h2 .n::after{content:"\2713";font-size:13px}
+.card.collapsed{background:var(--panel2)}
+
+/* empty states */
+.empty{display:grid;gap:6px;justify-items:center;padding:26px 18px;color:var(--muted);font-size:14px}
+.empty::before{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--panel2);border:1px dashed var(--line);font-size:18px;color:var(--muted);content:"\2022"}
+#groups .empty::before{content:"\21EA"}
+#usecases .empty::before{content:"\2726"}
+#models .empty::before{content:"\2630"}
+#viewer:empty{padding:22px 18px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:10px}
+#viewer:empty::before{content:"Open a model from the list to browse its state tree.";display:block}
+#selTable .muted.small{padding:10px 2px}
+
+/* groups table */
+#groups{overflow-x:auto}
+.gname{display:flex;align-items:center;font-weight:600}
+.vd{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;flex:none;background:var(--v-other)}
+.vd[data-vendor^="cisco"]{background:var(--v-cisco)}
+.vd[data-vendor="openconfig"]{background:var(--v-openconfig)}
+.vd[data-vendor="ietf"]{background:var(--v-ietf)}
+.vd[data-vendor="juniper"]{background:var(--v-juniper)}
+.vd[data-vendor="arista"]{background:var(--v-arista)}
+.vd[data-vendor^="nokia"]{background:var(--v-nokia)}
+.vd[data-vendor="huawei"]{background:var(--v-huawei)}
+.vd[data-vendor="nvidia"]{background:var(--v-nvidia)}
+.progress.indet{position:relative;margin-top:8px;max-width:180px}
+.progress.indet i{position:absolute;width:40%;animation:slide 1.1s ease-in-out infinite}
+
+/* tables */
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--panel2)}
+tbody tr:last-child td{border-bottom:0}
+#selTable{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#selTable table{min-width:0}
+#selTable th{position:sticky;top:0;background:var(--panel);z-index:1}
+#selTable td.mono{word-break:break-all}
+#selTable td.acts{white-space:nowrap}
+#selTable td.acts .btn{margin-right:4px}
+
+/* commands panel */
+.panel .body{padding:14px 16px;display:grid;gap:12px}
+.panel .actions{gap:8px}
+.panel pre.out{max-height:300px;font-size:12px}
+details.sec{margin-top:0;background:var(--panel2);border-color:var(--line)}
+details.sec[open]>summary{margin-bottom:10px}
+.panel h3{margin:4px 0 2px;font-size:13.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.card .body .row label.f{min-width:0}
+
+/* mobile */
+@media(max-width:640px){
+  .bar{padding:8px 12px;gap:8px}
+  .brand small{display:none}
+  .steps{padding:0 12px 8px;overflow-x:auto;flex-wrap:nowrap}
+  .step{white-space:nowrap}
+  main{padding:12px 12px 60px;gap:12px}
+  .colmain{gap:12px}
+  .card .body,.panel .body{padding:12px}
+  .card>h2{padding:10px 12px}
+  th,td{padding:6px 5px;font-size:13px}
+  .banner{width:calc(100% - 24px)}
+}
+@media(pointer:coarse){.btn{min-height:38px}.model{padding:9px}}
+@media(prefers-reduced-motion:reduce){
+  .loadbar i,.progress.indet i{animation:none;width:100%;opacity:.45;left:0}
+  .panel.flash{animation:none}
+  .btn:active:not(:disabled){transform:none}
+}
+/* viewer v2 (tree browsing) */
+:root{--vt-num:#1f6feb;--vt-str:#1a7f37;--vt-bool:#9a6700;--vt-enum:#8250df;--vt-time:#0b7a8c;--vt-ref:#bf3989}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--vt-num:#58a6ff;--vt-str:#56d364;--vt-bool:#e3b341;--vt-enum:#b392f0;--vt-time:#56c8d8;--vt-ref:#f778ba}}
+:root[data-theme="dark"]{--vt-num:#58a6ff;--vt-str:#56d364;--vt-bool:#e3b341;--vt-enum:#b392f0;--vt-time:#56c8d8;--vt-ref:#f778ba}
+.vtools{margin-bottom:8px;gap:8px}
+.vonly{gap:5px;cursor:pointer}
+.vcrumb{margin-top:8px;font-size:13px;line-height:1.9;word-break:break-word}
+.vcrumb:empty{display:none}
+.vcrumb .crumb{border:0;background:var(--panel2);color:var(--accent);padding:1px 7px;border-radius:5px;cursor:pointer;font:12.5px ui-monospace,Consolas,monospace}
+.vcrumb .crumb:hover{background:var(--accent-weak)}
+.vcrumb .crumb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pathbar .vpath{display:block;font-size:12.5px;word-break:break-all}
+.pathbar .vact{margin-top:6px;gap:6px}
+.vhint{margin-top:6px}
+.btn.tiny{padding:0 7px;font-size:11.5px;line-height:1.6;border-radius:6px}
+.vrowact{margin-left:auto;display:inline-flex;gap:4px;opacity:.55}
+.node:hover .vrowact,.node:focus-within .vrowact,li[role=treeitem]:focus>.node .vrowact{opacity:1}
+.node .nm.exp{cursor:pointer}
+.node .tag.key{color:var(--ok);border-color:var(--ok)}
+.node .tag.below{color:var(--accent);background:var(--accent-weak);border-color:transparent}
+.node .ty{padding:0 6px;border-radius:5px;border:1px solid transparent;font-size:11.5px;white-space:nowrap}
+.node .ty.t-num{color:var(--vt-num);background:rgba(88,166,255,.12)}
+.node .ty.t-str{color:var(--vt-str);background:rgba(63,185,80,.12)}
+.node .ty.t-bool{color:var(--vt-bool);background:rgba(210,153,34,.14)}
+.node .ty.t-enum{color:var(--vt-enum);background:rgba(163,113,247,.14)}
+.node .ty.t-time{color:var(--vt-time);background:rgba(34,184,207,.14)}
+.node .ty.t-ref{color:var(--vt-ref);background:rgba(219,97,162,.14)}
+.node .ty.t-other{color:var(--muted);background:var(--panel2)}
+li[role=treeitem]{outline:none}
+li[role=treeitem]:focus>.node{background:var(--accent-weak);box-shadow:inset 0 0 0 2px var(--accent)}
+li[role=treeitem]:focus-visible>.node{background:var(--accent-weak);box-shadow:inset 0 0 0 2px var(--accent)}
+mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0 1px}
+.node.flash{animation:vflash 1.6s ease-out}
+@keyframes vflash{0%{background:rgba(255,213,0,.55)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.node.flash{animation:none;background:rgba(255,213,0,.35)}}
+.tree .empty{padding:14px}
+
+/* ---- Coverage overview ---- */
+#coverage[hidden]{display:none}
+.cov-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.cov-tile{background:var(--panel2,#f0f2f5);border:1px solid var(--line,#dfe3e8);border-radius:10px;padding:10px 12px;min-width:0}
+.cov-tile .lbl{font-size:12px;color:var(--muted,#5d6978);text-transform:uppercase;letter-spacing:.4px}
+.cov-tile .val{font-size:22px;font-weight:700;line-height:1.25;word-break:break-word}
+.cov-tile .sub{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.cov-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.cov-cols{grid-template-columns:1fr}}
+.cov-sec{margin-bottom:16px;min-width:0}
+.cov-sec h3{margin:0 0 8px;font-size:14px}
+.cov-row{display:grid;grid-template-columns:minmax(110px,210px) 1fr 64px;gap:10px;align-items:center;padding:3px 0;font-size:13.5px}
+.cov-row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cov-row .cnt{text-align:right;color:var(--muted,#5d6978);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.cov-row{grid-template-columns:1fr 64px}.cov-row .cov-bar{grid-column:1 / -1;order:3}}
+.cov-bar{height:10px;border-radius:5px;background:var(--panel2,#f0f2f5);border:1px solid var(--line,#dfe3e8);overflow:hidden;display:flex;min-width:0}
+.cov-bar i{display:block;height:100%}
+.cov-bar i.k1{background:var(--ok,#1a7f37)}
+.cov-bar i.k2{background:var(--accent,#1f6feb)}
+.cov-bar i.k3{background:var(--warn,#9a6700)}
+.cov-bar i.k4{background:var(--bad,#c62828)}
+.cov-bar i.k5{background:var(--accent,#1f6feb);opacity:.65}
+.cov-bar i.k6{background:var(--ok,#1a7f37);opacity:.65}
+.cov-bar i.k7{background:var(--muted,#5d6978);opacity:.8}
+.cov-bar i.k8{background:var(--warn,#9a6700);opacity:.6}
+.cov-bar i.k9{background:var(--muted,#5d6978);opacity:.45}
+.cov-bar i.found{background:var(--ok,#1a7f37)}
+.cov-bar i.missing{background:var(--bad,#c62828)}
+.cov-bar i.local{background:var(--accent,#1f6feb)}
+.cov-sets{list-style:none;margin:0;padding:0}
+.cov-sets li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line,#dfe3e8);font-size:13.5px}
+.cov-sets li:last-child{border-bottom:0}
+.cov-sets .nm{flex:1;min-width:0}
+.cov-areas{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cov-flash{animation:covflash 1.6s ease-out}
+@keyframes covflash{0%{box-shadow:0 0 0 3px var(--accent,#1f6feb);background:var(--accent-weak,#e3eefe)}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.cov-flash{animation:none;outline:2px solid var(--accent,#1f6feb)}}
+
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chipbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer}
+.chipbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pathres{display:grid;gap:6px;max-height:600px;overflow:auto;align-content:start}
+.pr{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.pr:hover{background:var(--panel2)}
+.pr input{margin-top:4px}
+.pr .pbody{flex:1;min-width:0}
+.pr .p1{font:13px ui-monospace,Consolas,monospace;word-break:break-all}
+.pr .p2{color:var(--muted);font-size:12px}
+.pr .p3{font:12px ui-monospace,Consolas,monospace;color:var(--accent);word-break:break-all;margin-top:2px}
+.selgrp{margin:0 0 8px;padding:6px 10px}
+.selgrp summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.selgrp summary .btn{margin-left:auto}
+.selgrp table{margin-top:6px}
+.originrows table{width:100%}.originrows td{vertical-align:top;padding:6px 8px}.originrows .chip{white-space:nowrap}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="bar">
+    <div class="brand"><svg class="logo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 4v7a4 4 0 0 0 4 4h6M5 11h10M15 7v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="15" r="2.4" fill="currentColor"/></svg><span>gNMI Path Finder<small>Paste Capabilities, get the paths to hit</small></span></div>
+    <span class="chip acc" id="srcChip" title="Where Cisco and IETF modules are read from"></span>
+    <span class="chip" id="rateChip" title="GitHub API requests left this hour (module files do not count)">API: -</span>
+    <span class="spacer"></span>
+    <button class="btn small" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Theme</button>
+    <button class="btn small" id="setBtn" type="button">Settings</button>
+  </div>
+  <nav class="steps" aria-label="Steps">
+    <a class="step" href="#s1" id="st1"><b>1</b>Capabilities</a>
+    <a class="step" href="#s2" id="st2"><b>2</b>Sources</a>
+    <a class="step" href="#s3" id="st3"><b>3</b>Metrics and paths</a>
+    <a class="step" href="#s4" id="st4"><b>4</b>Commands</a>
+  </nav>
+  <div class="loadbar" id="loadbar" hidden><i></i></div>
+  <div class="banner" id="rateBanner" role="status" hidden></div>
+</header>
+
+<main id="main">
+  <div class="colmain">
+  <section class="card" id="s1">
+    <h2><span class="n">1</span><span class="ttl">Paste the Capabilities output</span><span class="sumline" id="sumline1" hidden></span><button class="btn small edit" type="button" id="edit1" aria-label="Edit step 1, the Capabilities output" hidden>Edit</button></h2>
+    <div class="body" id="body1">
+      <p class="muted small" style="margin-top:0">Run <span class="mono">gnmic -a &lt;ip&gt;:&lt;port&gt; -u &lt;user&gt; -p '&lt;password&gt;' --insecure capabilities</span> on the device, then paste the whole output here. Text output from gnmic and JSON from <span class="mono">gnmic -f json</span> or grpcurl both work. Nothing is sent anywhere; parsing happens in this page.</p>
+      <label class="sr" for="caps">Capabilities output</label>
+      <textarea id="caps" spellcheck="false" placeholder="gNMI version: 0.4.0&#10;supported models:&#10;  - Cisco-IOS-XE-process-cpu-oper, Cisco Systems, Inc., 2022-11-01&#10;  - openconfig-interfaces, OpenConfig working group, 2.3.0&#10;supported encodings:&#10;  - JSON&#10;  - JSON_IETF&#10;  - PROTO"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="sampleBtn" type="button">Load a sample</button>
+        <button class="btn" id="clearBtn" type="button">Clear</button>
+        <span class="spacer"></span>
+        <span id="capsSummary" class="row"></span>
+      </div>
+      <div id="capsNote"></div>
+      <div id="originCard" hidden style="margin-top:12px">
+        <h3 style="margin:0 0 4px;font-size:14px">Origin and module name for each model group</h3>
+        <p class="muted small" style="margin:0 0 8px">Some devices need an origin such as <span class="mono">rfc7951</span> in front of a path, and the module name on its first element. This table shows what the shared rules say for your device. Your choices are used in Pick metrics and paths automatically. Click <em>Worked on my device</em> once a path returns data and it is remembered next time.</p>
+        <div class="row small" style="gap:10px;margin-bottom:6px"><label class="muted">Device software version <input type="text" id="osVer" placeholder="for example 17.15.04" autocomplete="off" style="width:150px"></label><span class="muted" id="rulesInfo"></span></div>
+        <datalist id="originList"><option value=""></option><option value="openconfig"></option><option value="rfc7951"></option><option value="legacy"></option></datalist>
+        <div id="originRows" class="originrows"></div>
+        <div class="row small" style="margin-top:6px"><button class="btn small" id="originExport" type="button" disabled>Export rules I confirmed</button><span class="muted">Send the file to have it added to the shared rules, so nobody has to find it again.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span><span class="ttl">Choose where the YANG files come from</span><span class="sumline" id="sumline2" hidden></span><button class="btn small edit" type="button" id="edit2" aria-label="Edit step 2, the YANG sources" hidden>Edit</button></h2>
+    <div class="body" id="body2">
+      <div id="groups"><div class="empty">Paste the Capabilities output first.</div></div>
+      <details>
+        <summary>No internet, or a model is not on GitHub? Load .yang files from disk</summary>
+        <p class="muted small">Files you load here are used before anything from GitHub. You can select many files at once (for example a whole release folder).</p>
+        <input type="file" id="localFiles" accept=".yang" multiple>
+        <span class="chip" id="localCount">0 files loaded</span>
+      </details>
+    </div>
+  </section>
+
+    <section class="card" id="coverage" hidden aria-labelledby="covTitle">
+    <h2 id="covTitle">Overview of this device</h2>
+    <div class="body" id="covBody"></div>
+  </section>
+
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span><span class="ttl">Pick metrics and paths</span><span class="sumline" id="sumline3"></span></h2>
+    <div class="body grid2 s3grid">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:14px">Find paths</h3>
+        <p class="muted small" style="margin:0 0 8px">Type what you want to monitor. The page lists matching paths from your device models, with the exact gNMI path under each. You tick the ones you want; nothing is selected for you.</p>
+        <input type="text" id="pathQ" placeholder="for example cpu, in-octets, temperature, mac  (press / to jump here)" aria-label="Search paths" autocomplete="off" style="width:100%">
+        <div class="topics" id="topicChips" aria-label="Topics that fill the search box"></div>
+        <div class="row small" style="margin:6px 0;gap:10px"><label class="muted">Source <select id="pathGrp" aria-label="Limit results to one source"><option value="">All sources</option></select></label><span class="muted" id="pathCount"></span></div>
+        <div class="row small muted" style="margin-bottom:6px;gap:8px"><span id="idxInfo"></span><button class="btn small" id="idxBtn" type="button" hidden>Load all models</button></div>
+        <div id="pathRes" class="pathres"><div class="empty">Paste the Capabilities output first.</div></div>
+
+      </div>
+      <div>
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="modFilter" placeholder="Filter models (for example interfaces, cpu, matm)" style="flex:1;min-width:200px" aria-label="Filter models">
+          <span class="chip" id="modCount"></span>
+        </div>
+        <div class="models" id="models"><div class="empty">No models yet.</div></div>
+        <div id="viewer" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <aside class="card panel" id="s4" aria-label="Selected paths and gnmic commands">
+    <h2><span class="n">4</span><span class="ttl">Commands</span></h2>
+    <div class="body">
+      <div id="selSummary" class="row"></div>
+      <div class="row actions">
+        <button class="btn primary" id="copyBtn" type="button">Copy commands</button>
+        <button class="btn" id="dlSh" type="button">Download .sh</button>
+        <button class="btn" id="saveTpl" type="button">Save template</button>
+        <label class="btn" style="cursor:pointer">Load template<input type="file" id="loadTpl" accept=".json" style="display:none"></label>
+        <span class="spacer"></span><button class="btn small" id="clearSel" type="button">Clear selection</button>
+      </div>
+      <pre class="out" id="cmdOut" aria-label="Generated gnmic commands">Select some paths to see commands here.</pre>
+      <div id="notes"></div>
+      <details class="sec" open>
+        <summary>Connection and command layout</summary>
+        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">Device address<input type="text" id="cAddr" placeholder="192.0.2.10"></label><label class="f" style="width:90px">Port<input type="number" id="cPort" value="50052"></label></div>
+        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">Username<input type="text" id="cUser" placeholder="admin"></label>
+          <label class="f" style="flex:1">TLS<select id="cTls"><option value="insecure">Plain text (--insecure)</option><option value="skip-verify">TLS, skip verify</option><option value="tls-ca">TLS with CA file</option></select></label></div>
+        <label class="f" id="caRow" style="display:none;margin-bottom:6px">CA file name<input type="text" id="cCa" value="ca.pem"></label>
+        <p class="muted small" style="margin:2px 0 10px">The password is always written as <span class="mono">'&lt;password&gt;'</span>. Replace it when you run the command; it is never stored here.</p>
+        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">Commands<select id="cSplit"><option value="one">One command, all paths</option><option value="each">One command per path</option><option value="chunk">Chunks of 10 paths</option></select></label>
+          <label class="f" style="flex:1">Encoding<select id="cEnc"><option value="json_ietf">json_ietf (recommended)</option><option value="json">json</option></select></label></div>
+        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">List keys<select id="cKeys"><option value="omit">Omit (all entries)</option><option value="star">[key=*]</option><option value="placeholder">[key=&lt;key&gt;]</option></select></label></div>
+        <label class="row small"><input type="checkbox" id="cHide"> Start with a space so the shell does not save it in history</label>
+        <details><summary>Origin and prefix rules per source</summary><div id="profiles" class="small"></div></details>
+      </details>
+      <h3>Selected paths</h3>
+      <div id="selTable"></div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 style="margin:0">Settings</h3>
+    <label class="f">Your fork (owner/repo)<input type="text" id="fRepo" value="Divyam-Shah29/yang"></label>
+    <label class="f">Branch<input type="text" id="fRef" value="main"></label>
+    <label class="f">GitHub token (optional, kept only until you close this page)<input type="password" id="fTok" autocomplete="off" placeholder="Raises the API limit from 60 to 5000 per hour"></label>
+    <p class="muted small" style="margin:0">Without a token GitHub allows 60 API requests per hour. A normal session needs about 3 to 6, and results are cached in this browser.</p>
+    <div class="row"><button class="btn" type="button" id="clrCache">Clear cached files</button><button class="btn" type="button" id="clrSaved" title="Forget the theme, connection fields, pasted capabilities and selected paths saved in this browser">Reset saved settings</button><span class="spacer"></span><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="dlgOk">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+/* ENGINE-START: YANG parser, state-tree builder, capabilities parser, path and command builders */
+(function (root) {
+  'use strict';
+
+  /* ---------------------------------------------------------------- YANG parser */
+  function parseYang(src) {
+    var i = 0, n = src.length;
+    function isWs(c) { return c === 32 || c === 9 || c === 10 || c === 13 || c === 12 || c === 11; }
+    function skipWs() {
+      for (;;) {
+        while (i < n && isWs(src.charCodeAt(i))) i++;
+        if (src[i] === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+        if (src[i] === '/' && src[i + 1] === '*') { var e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+        break;
+      }
+    }
+    function readToken() {
+      var c = src[i];
+      if (c === '"') {
+        i++; var out = '';
+        while (i < n && src[i] !== '"') {
+          if (src[i] === '\\' && i + 1 < n) { var d = src[i + 1]; out += d === 'n' ? '\n' : d === 't' ? '\t' : d; i += 2; }
+          else out += src[i++];
+        }
+        i++; return out;
+      }
+      if (c === "'") { i++; var e = src.indexOf("'", i); var s = src.slice(i, e < 0 ? n : e); i = e < 0 ? n : e + 1; return s; }
+      var st = i;
+      while (i < n) {
+        var ch = src.charCodeAt(i);
+        if (isWs(ch) || ch === 59 || ch === 123 || ch === 125) break;
+        if (src[i] === '/' && (src[i + 1] === '/' || src[i + 1] === '*')) break;
+        i++;
+      }
+      return src.slice(st, i);
+    }
+    function readArg() {
+      skipWs(); var v = readToken();
+      for (;;) {
+        var save = i; skipWs();
+        if (src[i] === '+') { i++; skipWs(); v += readToken(); } else { i = save; break; }
+      }
+      return v;
+    }
+    function stmts() {
+      var out = [];
+      for (;;) {
+        skipWs();
+        if (i >= n) break;
+        if (src[i] === '}') { i++; break; }
+        var kw = readToken();
+        if (!kw) { i++; continue; }
+        skipWs();
+        var arg = null;
+        if (src[i] !== ';' && src[i] !== '{') { arg = readArg(); skipWs(); }
+        var children = [];
+        if (src[i] === '{') { i++; children = stmts(); } else if (src[i] === ';') i++;
+        out.push({ kw: kw, arg: arg, children: children });
+      }
+      return out;
+    }
+    return stmts();
+  }
+  function val(st, kw) { for (var k = 0; k < st.children.length; k++) if (st.children[k].kw === kw) return st.children[k].arg; return null; }
+  function all(st, kw) { return st.children.filter(function (c) { return c.kw === kw; }); }
+
+  /* ---------------------------------------------------------------- workspace */
+  function makeUnit(st) {
+    var prefix, moduleName;
+    if (st.kw === 'module') { prefix = val(st, 'prefix'); moduleName = st.arg; }
+    else { var bt = st.children.filter(function (c) { return c.kw === 'belongs-to'; })[0]; moduleName = bt ? bt.arg : st.arg; prefix = bt ? val(bt, 'prefix') : null; }
+    var imports = new Map();
+    all(st, 'import').forEach(function (im) { imports.set(val(im, 'prefix') || im.arg, im.arg); });
+    var rev = all(st, 'revision').map(function (r) { return r.arg; }).sort().pop() || '';
+    return { name: st.arg, kind: st.kw, ast: st, prefix: prefix, moduleName: moduleName, imports: imports,
+      includes: all(st, 'include').map(function (x) { return x.arg; }), revision: rev };
+  }
+
+  function Workspace() { this.units = new Map(); this._g = new Map(); this._base = new Map(); this._aug = null; }
+  Workspace.prototype.add = function (text) {
+    var top = parseYang(text);
+    var st = top.filter(function (s) { return s.kw === 'module' || s.kw === 'submodule'; })[0];
+    if (!st) throw new Error('no module or submodule statement found');
+    var u = makeUnit(st);
+    this.units.set(u.name, u);
+    this._g.clear(); this._base.clear(); this._aug = null;
+    return u;
+  };
+  Workspace.prototype.has = function (name) { return this.units.has(name); };
+  Workspace.prototype.family = function (moduleName) {
+    var res = [], seen = new Set(), self = this;
+    function visit(name) {
+      if (seen.has(name)) return; seen.add(name);
+      var u = self.units.get(name); if (!u) return;
+      res.push(u);
+      u.includes.forEach(visit);
+    }
+    visit(moduleName);
+    // submodules that belong to the module but are included only through other submodules are covered by visit
+    return res;
+  };
+  Workspace.prototype.missingIncludes = function (moduleName) {
+    var miss = [], self = this, seen = new Set();
+    (function visit(name) {
+      if (seen.has(name)) return; seen.add(name);
+      var u = self.units.get(name);
+      if (!u) { miss.push(name); return; }
+      u.includes.forEach(visit);
+    })(moduleName);
+    return miss;
+  };
+  Workspace.prototype.groupingsOf = function (moduleName) {
+    if (this._g.has(moduleName)) return this._g.get(moduleName);
+    var m = new Map(), fam = this.family(moduleName), scopes = [m];
+    fam.forEach(function (u) {
+      all(u.ast, 'grouping').forEach(function (g) { m.set(g.arg, { node: g, unit: u, scopes: scopes }); });
+    });
+    var rec = { map: m, scopes: scopes };
+    this._g.set(moduleName, rec);
+    return rec;
+  };
+
+  /* ---------------------------------------------------------------- tree builder */
+  function oneLine(s) { if (!s) return ''; s = s.replace(/\s+/g, ' ').trim(); return s.length > 220 ? s.slice(0, 217) + '...' : s; }
+
+  function localGroupings(stmts, parentScopes, unit) {
+    var gs = stmts.filter(function (s) { return s.kw === 'grouping'; });
+    if (!gs.length) return parentScopes;
+    var m = new Map(), scopes = [m].concat(parentScopes);
+    gs.forEach(function (g) { m.set(g.arg, { node: g, unit: unit, scopes: scopes }); });
+    return scopes;
+  }
+
+  function findGrouping(ws, ref, st, miss) {
+    var p = null, nm = ref, k = ref.indexOf(':');
+    if (k > 0) { p = ref.slice(0, k); nm = ref.slice(k + 1); }
+    if (p && p !== st.unit.prefix) {
+      var modName = st.unit.imports.get(p);
+      if (!modName) return null;
+      if (!ws.has(modName)) { miss.add(modName); return null; }
+      ws.missingIncludes(modName).forEach(function (x) { miss.add(x); });
+      return ws.groupingsOf(modName).map.get(nm) || null;
+    }
+    for (var s = 0; s < st.scopes.length; s++) { var r = st.scopes[s].get(nm); if (r) return r; }
+    return null;
+  }
+
+  function expand(ws, stmts, st, miss) {
+    var out = [];
+    for (var a = 0; a < stmts.length; a++) {
+      var s = stmts[a], kw = s.kw;
+      if (kw === 'container' || kw === 'list' || kw === 'leaf' || kw === 'leaf-list' || kw === 'anydata' || kw === 'anyxml') {
+        var cfg = val(s, 'config');
+        var ro = st.ro || cfg === 'false';
+        var node = { kind: kw, name: s.arg, ns: st.ns, ro: ro, children: [], virtual: false, keys: [], type: '', units: '', desc: oneLine(val(s, 'description')) };
+        if (kw === 'leaf' || kw === 'leaf-list') {
+          var t = s.children.filter(function (c) { return c.kw === 'type'; })[0];
+          node.type = t ? t.arg : '';
+          node.units = val(s, 'units') || '';
+        } else if (kw === 'container' || kw === 'list') {
+          if (kw === 'list') { var kv = val(s, 'key'); node.keys = kv ? kv.split(/\s+/) : []; }
+          var sc = localGroupings(s.children, st.scopes, st.unit);
+          node.children = expand(ws, s.children, { ro: ro, ns: st.ns, unit: st.unit, scopes: sc, depth: st.depth + 1 }, miss);
+        }
+        out.push(node);
+      } else if (kw === 'choice') {
+        var ch = { kind: 'choice', name: s.arg, ns: st.ns, ro: st.ro || val(s, 'config') === 'false', children: [], virtual: true, keys: [] };
+        s.children.forEach(function (c) {
+          if (c.kw === 'case') {
+            var cs = { kind: 'case', name: c.arg, ns: st.ns, ro: ch.ro, virtual: true, keys: [], children: [] };
+            cs.children = expand(ws, c.children, { ro: ch.ro, ns: st.ns, unit: st.unit, scopes: localGroupings(c.children, st.scopes, st.unit), depth: st.depth + 1 }, miss);
+            ch.children.push(cs);
+          }
+        });
+        var direct = s.children.filter(function (c) { return c.kw !== 'case'; });
+        var shorthand = expand(ws, direct, { ro: ch.ro, ns: st.ns, unit: st.unit, scopes: st.scopes, depth: st.depth + 1 }, miss);
+        shorthand.forEach(function (nd) { ch.children.push({ kind: 'case', name: nd.name, ns: st.ns, ro: nd.ro, virtual: true, keys: [], children: [nd] }); });
+        out.push(ch);
+      } else if (kw === 'uses') {
+        if (st.depth > 60) continue;
+        var g = findGrouping(ws, s.arg, st, miss);
+        if (!g) continue;
+        var gnodes = expand(ws, g.node.children, { ro: st.ro, ns: st.ns, unit: g.unit, scopes: localGroupings(g.node.children, g.scopes, g.unit), depth: st.depth + 1 }, miss);
+        all(s, 'augment').forEach(function (au) {
+          var tgt = descend(gnodes, au.arg.split('/').filter(Boolean).map(stepName));
+          if (tgt) {
+            var add = expand(ws, au.children, { ro: tgt.ro, ns: st.ns, unit: st.unit, scopes: st.scopes, depth: st.depth + 1 }, miss);
+            tgt.children = tgt.children.concat(add);
+          }
+        });
+        all(s, 'refine').forEach(function (rf) {
+          var tg = descend(gnodes, rf.arg.split('/').filter(Boolean).map(stepName));
+          if (tg && val(rf, 'config') === 'false') markRo(tg);
+        });
+        out = out.concat(gnodes);
+      }
+    }
+    return out;
+  }
+  function markRo(n) { n.ro = true; (n.children || []).forEach(markRo); }
+  function stepName(x) { var k = x.indexOf(':'); return k > 0 ? x.slice(k + 1) : x; }
+  function descend(nodes, steps) {
+    var cur = nodes;
+    var node = null;
+    for (var i = 0; i < steps.length; i++) {
+      node = findChild(cur, steps[i]);
+      if (!node) return null;
+      cur = node.children;
+    }
+    return node;
+  }
+  function findChild(nodes, name) {
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n.virtual && n.name === name) return n;
+      if (n.virtual) {
+        if (n.name === name && n.kind === 'choice') return n;
+        var r = findChild(n.children, name);
+        if (r) return r;
+      }
+    }
+    return null;
+  }
+
+  Workspace.prototype.baseTree = function (moduleName, miss) {
+    var fam = this.family(moduleName);
+    var self = this;
+    this.missingIncludes(moduleName).forEach(function (x) { miss.add(x); });
+    if (!fam.length) return null;
+    var key = moduleName + '|' + fam.length;
+    if (this._base.has(key) && this._base.get(key).miss.size === 0) return this._base.get(key).nodes;
+    var local = new Set();
+    var gs = this.groupingsOf(moduleName);
+    var nodes = [];
+    fam.forEach(function (u) {
+      var sc = localGroupings(u.ast.children, gs.scopes, u);
+      nodes = nodes.concat(expand(self, u.ast.children, { ro: false, ns: moduleName, unit: u, scopes: sc, depth: 0 }, local));
+    });
+    local.forEach(function (x) { miss.add(x); });
+    this._base.set(key, { nodes: nodes, miss: local });
+    return nodes;
+  };
+
+  function clone(n) { var c = Object.assign({}, n); c.children = (n.children || []).map(clone); return c; }
+
+  Workspace.prototype.augmentIndex = function () {
+    if (this._aug) return this._aug;
+    var idx = new Map();
+    this.units.forEach(function (u) {
+      all(u.ast, 'augment').forEach(function (au) {
+        var first = au.arg.split('/').filter(Boolean)[0];
+        if (!first) return;
+        var k = first.indexOf(':'), p = k > 0 ? first.slice(0, k) : u.prefix;
+        var tm = p === u.prefix ? u.moduleName : u.imports.get(p);
+        if (!tm) return;
+        if (!idx.has(tm)) idx.set(tm, []);
+        idx.get(tm).push({ unit: u, st: au });
+      });
+    });
+    this._aug = idx;
+    return idx;
+  };
+
+  /* full tree = own definitions + augmentations from every loaded module */
+  Workspace.prototype.fullTree = function (moduleName, miss, opts) {
+    var base = this.baseTree(moduleName, miss);
+    if (!base) return null;
+    var tree = base.map(clone), self = this, applied = 0, skipped = 0;
+    var augs = (opts && opts.noAugments) ? [] : (this.augmentIndex().get(moduleName) || []);
+    augs.forEach(function (a) {
+      var steps = a.st.arg.split('/').filter(Boolean).map(stepName);
+      var tgt = descend(tree, steps);
+      if (!tgt) { skipped++; return; }
+      var gs = self.groupingsOf(a.unit.moduleName);
+      var add = expand(self, a.st.children, { ro: tgt.ro, ns: a.unit.moduleName, unit: a.unit, scopes: localGroupings(a.st.children, gs.scopes, a.unit), depth: 1 }, miss);
+      tgt.children = tgt.children.concat(add);
+      applied++;
+    });
+    return { tree: tree, applied: applied, skipped: skipped };
+  };
+
+  /* keep only state (config false) nodes, flatten choice/case */
+  function finalize(nodes) {
+    var out = [];
+    nodes.forEach(function (n) {
+      if (n.virtual) { out = out.concat(finalize(n.children)); return; }
+      if (n.kind === 'leaf' || n.kind === 'leaf-list' || n.kind === 'anydata' || n.kind === 'anyxml') { if (n.ro) out.push(n); return; }
+      var k = finalize(n.children);
+      if (n.ro || k.length) { var c = Object.assign({}, n); c.children = k; out.push(c); }
+    });
+    return out;
+  }
+  Workspace.prototype.stateTree = function (moduleName, miss, opts) {
+    var r = this.fullTree(moduleName, miss, opts);
+    if (!r) return null;
+    return { nodes: finalize(r.tree), applied: r.applied, skipped: r.skipped };
+  };
+
+  /* ---------------------------------------------------------------- tree helpers */
+  function leavesOf(nodes) {
+    var res = [];
+    (function walk(list, chain) {
+      list.forEach(function (n) {
+        var c = chain.concat([n]);
+        if (n.kind === 'container' || n.kind === 'list') { if (!n.children.length) res.push({ node: n, chain: c }); walk(n.children, c); }
+        else res.push({ node: n, chain: c });
+      });
+    })(nodes, []);
+    return res;
+  }
+  function countNodes(nodes) { var c = 0; nodes.forEach(function (n) { c += 1 + countNodes(n.children || []); }); return c; }
+  function leafPaths(nodes) {
+    return leavesOf(nodes).filter(function (l) { return l.node.kind !== 'container' && l.node.kind !== 'list'; })
+      .map(function (l) { return l.chain.map(function (n) { return n.name; }).join('/'); });
+  }
+
+  /* ---------------------------------------------------------------- gNMI path and command builders */
+  function buildPath(chain, o) {
+    o = o || {};
+    var prefixMode = o.prefix || 'first', keys = o.keys || 'omit';
+    var parts = chain.map(function (n, idx) {
+      var nm = n.name;
+      if (prefixMode === 'first' && idx === 0) nm = n.ns + ':' + nm;
+      else if (prefixMode === 'change' && (idx === 0 || n.ns !== chain[idx - 1].ns)) nm = n.ns + ':' + nm;
+      if (n.kind === 'list' && idx < chain.length - 1 && n.keys.length) {
+        if (keys === 'star') nm += n.keys.map(function (k) { return '[' + k + '=*]'; }).join('');
+        else if (keys === 'placeholder') nm += n.keys.map(function (k) { return '[' + k + '=<' + k + '>]'; }).join('');
+      }
+      return nm;
+    });
+    var p = '/' + parts.join('/');
+    return (o.origin ? o.origin + ':' : '') + p;
+  }
+
+  function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+  function buildCommands(paths, c) {
+    c = c || {};
+    var addr = (c.address || '<ip>') + ':' + (c.port || 50052);
+    var tls = c.tls === 'insecure' ? '--insecure' : c.tls === 'skip-verify' ? '--skip-verify' : c.tls === 'tls-ca' ? '--tls-ca ' + (c.ca || 'ca.pem') : '';
+    var head = (c.hideHistory ? ' ' : '') + 'gnmic -a ' + addr + ' -u ' + (c.user || '<user>') + " -p '<password>'" + (tls ? ' ' + tls : '') + ' -e ' + (c.encoding || 'json_ietf') + ' get';
+    if (!paths.length) return [];
+    if (c.split === 'each') return paths.map(function (p) { return head + ' --path ' + shq(p); });
+    if (c.split === 'chunk') {
+      var size = c.chunk || 10, res = [];
+      for (var i = 0; i < paths.length; i += size) res.push(head + paths.slice(i, i + size).map(function (p) { return ' --path ' + shq(p); }).join(''));
+      return res;
+    }
+    return [head + paths.map(function (p) { return ' --path ' + shq(p); }).join(' \\\n   ')];
+  }
+
+  /* ---------------------------------------------------------------- capabilities parser */
+  function parseCapabilities(text) {
+    text = (text || '').replace(/^﻿/, '').trim();
+    var res = { models: [], encodings: [], gnmiVersion: '', format: '' };
+    if (!text) return res;
+    if (text[0] === '{' || text[0] === '[') {
+      try {
+        var j = JSON.parse(text), o = Array.isArray(j) ? j[0] : j;
+        if (o && o.response) o = o.response;
+        var ms = o.supportedModels || o.supported_models || o['supported-models'] || [];
+        res.models = ms.map(function (m) { return { name: m.name, org: m.organization || m.org || '', version: m.version || '' }; });
+        res.encodings = o.supportedEncodings || o.supported_encodings || o['supported-encodings'] || [];
+        res.gnmiVersion = o.gNMIVersion || o.gNMI_version || o['gnmi-version'] || '';
+        res.format = 'json';
+        return res;
+      } catch (e) { /* fall through to text */ }
+    }
+    var section = '', lines = text.split(/\r?\n/), last = null;
+    var verRe = /^\s*(\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)+[\w.-]*)\s*$/;
+    lines.forEach(function (ln) {
+      var l = ln.trim();
+      if (!l) return;
+      var gv = l.match(/^gNMI[ _]version\s*:\s*(\S+)/i);
+      if (gv) { res.gnmiVersion = gv[1]; return; }
+      if (/^supported models\s*:?$/i.test(l)) { section = 'm'; return; }
+      if (/^supported encodings\s*:?$/i.test(l)) { section = 'e'; return; }
+      var item = ln.match(/^\s*-\s+(.*)$/);
+      if (item && section === 'm') {
+        var parts = item[1].split(',').map(function (x) { return x.trim(); });
+        var name = parts[0];
+        var ver = parts.length > 1 && verRe.test(parts[parts.length - 1]) ? parts[parts.length - 1] : '';
+        last = { name: name, org: parts.slice(1, ver ? -1 : undefined).join(', '), version: ver };
+        res.models.push(last);
+        return;
+      }
+      if (item && section === 'e') { res.encodings.push(item[1].trim()); return; }
+      if (section === 'm' && last && !last.version) {
+        var cv = l.match(/,\s*(\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)+[\w.-]*)\s*$/);
+        if (cv) last.version = cv[1];
+      }
+    });
+    res.format = 'text';
+    return res;
+  }
+
+  /* ---------------------------------------------------------------- vendor / source detection */
+  var SOURCES = [
+    { id: 'cisco-xe', label: 'Cisco IOS XE (native)', re: /^(Cisco-IOS-XE-|cisco-xe-)/, vendor: 'Cisco IOS XE', verified: true, origin: 'rfc7951', prefix: 'first' },
+    { id: 'cisco-xr', label: 'Cisco IOS XR (native)', re: /^Cisco-IOS-XR-/, vendor: 'Cisco IOS XR', verified: false, origin: '', prefix: 'first' },
+    { id: 'cisco-nx', label: 'Cisco NX-OS (native)', re: /^Cisco-NX-OS-/, vendor: 'Cisco NX-OS', verified: false, origin: '', prefix: 'first' },
+    { id: 'openconfig', label: 'OpenConfig', re: /^openconfig-/, vendor: 'OpenConfig', verified: true, origin: '', prefix: 'none' },
+    { id: 'ietf', label: 'IETF / IANA', re: /^(ietf-|iana-)/, vendor: 'IETF', verified: false, origin: 'rfc7951', prefix: 'first' },
+    { id: 'juniper', label: 'Juniper Junos (native)', re: /^(junos|jnx-)/i, vendor: 'Juniper', verified: false, origin: '', prefix: 'none' },
+    { id: 'arista', label: 'Arista EOS (native)', re: /^arista-/, vendor: 'Arista', verified: false, origin: 'eos_native', prefix: 'none' },
+    { id: 'nokia-srl', label: 'Nokia SR Linux (native)', re: /^srl_nokia/, vendor: 'Nokia SR Linux', verified: false, origin: '', prefix: 'none' },
+    { id: 'nokia-sros', label: 'Nokia SR OS (native)', re: /^nokia-/, vendor: 'Nokia SR OS', verified: false, origin: '', prefix: 'first' },
+    { id: 'huawei', label: 'Huawei (native)', re: /^huawei-/, vendor: 'Huawei', verified: false, origin: '', prefix: 'first' },
+    { id: 'nvidia', label: 'NVIDIA Cumulus / NVOS', re: /^(nvidia-|nv-)/, vendor: 'NVIDIA', verified: false, origin: '', prefix: 'none' }
+  ];
+  function sourceOf(name) {
+    for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].re.test(name)) return SOURCES[i];
+    return null;
+  }
+  function groupModels(models) {
+    var groups = new Map();
+    models.forEach(function (m) {
+      var s = sourceOf(m.name);
+      var id = s ? s.id : 'other';
+      if (!groups.has(id)) groups.set(id, { id: id, src: s, label: s ? s.label : 'Other / unrecognised', models: [] });
+      groups.get(id).models.push(m);
+    });
+    return Array.from(groups.values()).sort(function (a, b) { return b.models.length - a.models.length; });
+  }
+  function guessVendor(models) {
+    var g = groupModels(models).filter(function (x) { return x.src && x.id !== 'openconfig' && x.id !== 'ietf'; });
+    return g.length ? g[0].src.vendor : (models.some(function (m) { return /^openconfig-/.test(m.name); }) ? 'OpenConfig only' : 'Unknown');
+  }
+
+  /* ---------------------------------------------------------------- suggestion catalogue */
+  var USECASES = [
+    { id: 'if-status', label: 'Interface status', desc: 'Name, admin and oper status, speed, MTU, description',
+      models: /(^|-)interfaces(-oper)?$|yang-interfaces-oper|^openconfig-interfaces$/, leaf: /^(name|oper-status|admin-status|description|speed|mtu|duplex|link-type|phys-address|last-change|ifindex|enabled)$/, avoid: /subinterface|ipv4|ipv6|vlan|ethernet\/|aggregat/ },
+    { id: 'if-traffic', label: 'Interface traffic', desc: 'Octets, packets, rates',
+      models: /(^|-)interfaces(-oper)?$|yang-interfaces-oper|^openconfig-interfaces$/, leaf: /(octets|pkts|packets|bytes|rate)/, avoid: /discard|error|drop|subinterface|ipv4|ipv6|vlan|aggregat|ethernet\// },
+    { id: 'if-errors', label: 'Interface errors and drops', desc: 'Errors, discards, CRC, collisions',
+      models: /(^|-)interfaces(-oper)?$|yang-interfaces-oper|^openconfig-interfaces$/, leaf: /(error|discard|drop|crc|fcs|collision|runt|giant|carrier-transitions)/, avoid: /subinterface|ipv4|ipv6|vlan|aggregat|ethernet\// },
+    { id: 'cpu', label: 'CPU utilisation', desc: 'Total CPU busy over 5 seconds, 1 minute and 5 minutes',
+      models: /process-cpu-oper$|openconfig-platform-cpu$|^openconfig-system$|cpu/i, leaf: /^(five-seconds|one-minute|five-minutes|five-seconds-intr|instant|avg|min|max|interval)$/, avoid: /cpu-usage-process|processes|\/process/ },
+    { id: 'memory', label: 'Memory', desc: 'Total, used, free and utilisation',
+      models: /memory-oper$|^openconfig-system$|^openconfig-platform$/, leaf: /^(total|used|free|available|utilization|physical|reserved|memory-status|total-memory|used-memory|free-memory|lowest|highest)/, avoid: /process-memory|pool/ },
+    { id: 'env', label: 'Temperature, fans, power', desc: 'Sensors, fan speed, power supplies',
+      models: /environment-oper|platform-oper$|device-hardware-oper|^openconfig-platform$|openconfig-platform-(fan|psu)/, leaf: /(temperature|temp|fan|power|voltage|current|reading|sensor|alarm)/, avoid: /description/ },
+    { id: 'mac', label: 'MAC table (port mapper)', desc: 'MAC address, VLAN, port',
+      models: /matm-oper|^openconfig-network-instance$|^openconfig-vlan$/, leaf: /(mac|vlan|port|interface|entry-type|address)/, avoid: /counter/ },
+    { id: 'arp', label: 'ARP table', desc: 'IP to MAC bindings',
+      models: /arp-oper|^openconfig-if-ip$|^openconfig-network-instance$/, leaf: /(address|hw|mac|interface|mode|time|ip)/, avoid: /counter|statistics/ },
+    { id: 'neighbors', label: 'LLDP and CDP neighbours', desc: 'Neighbour name, port, platform, address',
+      models: /lldp-oper|cdp-oper|^openconfig-lldp$/, leaf: /(device-id|neighbor|port|system-name|platform|capab|address|chassis|ttl|remote|id)/, avoid: /counter|statistics/ },
+    { id: 'vlan', label: 'VLANs and switch ports', desc: 'VLAN ID, name, state, member ports',
+      models: /vlan-oper|^openconfig-vlan$|switchport-oper|spanning-tree-oper/, leaf: /(vlan-id|id|name|status|state|interface|member|mode|role)/, avoid: /counter/ },
+    { id: 'routing', label: 'Routing protocol state', desc: 'BGP, OSPF, IS-IS sessions and prefixes',
+      models: /bgp-oper|ospf-oper|isis-oper|^openconfig-bgp$|^openconfig-network-instance$/, leaf: /(state|session|neighbor|prefix|uptime|established|router-id|as$|peer)/, avoid: /counter|policy/ },
+    { id: 'poe', label: 'PoE', desc: 'Power drawn per port and per switch',
+      models: /poe-oper|openconfig-if-poe/, leaf: /(power|status|class|consumption|allocated|available|detect|oper)/, avoid: /description/ },
+    { id: 'optics', label: 'Optics (transceivers)', desc: 'Temperature, voltage, rx/tx power',
+      models: /transceiver-oper|openconfig-platform-transceiver/, leaf: /(temperature|voltage|current|rx|tx|power|bias|wavelength|present|serial|vendor)/, avoid: /description/ },
+    { id: 'inventory', label: 'Device inventory', desc: 'Hostname, serial, version, uptime, model',
+      models: /device-hardware-oper|platform-oper$|^openconfig-system$|^openconfig-platform$|install-oper|ntp-oper/, leaf: /(hostname|serial|part|version|model|uptime|boot|software|mfg|clock|name$|description)/, avoid: /fan|power|temperature/ }
+  ];
+  function suggestFor(usecase, nodes, max) {
+    max = max || 30;
+    var res = [];
+    leavesOf(nodes).forEach(function (l) {
+      var n = l.node;
+      if (n.kind === 'container' || n.kind === 'list') return;
+      var path = l.chain.map(function (x) { return x.name; }).join('/');
+      if (usecase.leaf.test(n.name) && !(usecase.avoid && usecase.avoid.test(path))) res.push(l);
+    });
+    // shallowest leaves first (the main statistics before nested detail), keep tree order inside a depth
+    res = res.map(function (l, i) { return { l: l, i: i }; }).sort(function (a, b) { return a.l.chain.length - b.l.chain.length || a.i - b.i; }).map(function (x) { return x.l; });
+    return res.slice(0, max);
+  }
+  function usecasesFor(models) {
+    return USECASES.map(function (u) {
+      var m = models.filter(function (x) { return u.models.test(x.name); }).map(function (x) { return x.name; });
+      return { uc: u, models: m };
+    }).filter(function (x) { return x.models.length; });
+  }
+
+  var API = { parseYang: parseYang, Workspace: Workspace, leavesOf: leavesOf, countNodes: countNodes, leafPaths: leafPaths,
+    buildPath: buildPath, buildCommands: buildCommands, parseCapabilities: parseCapabilities, SOURCES: SOURCES, sourceOf: sourceOf,
+    groupModels: groupModels, guessVendor: guessVendor, USECASES: USECASES, suggestFor: suggestFor, usecasesFor: usecasesFor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GP = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ENGINE-END */
+
+</script>
+<script>
+/* GH-START: GitHub reader (tree listing through the API, file contents through raw.githubusercontent.com) */
+(function (root) {
+  'use strict';
+
+  /* small persistent cache: IndexedDB in the browser, memory elsewhere; every call is wrapped so failures never break the page */
+  function makeCache() {
+    var mem = new Map(), dbp = null;
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (res) {
+        try {
+          if (typeof indexedDB === 'undefined') return res(null);
+          var rq = indexedDB.open('gnmi-path-finder', 1);
+          rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+          rq.onsuccess = function () { res(rq.result); };
+          rq.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
+      return dbp;
+    }
+    return {
+      get: function (k) {
+        if (mem.has(k)) return Promise.resolve(mem.get(k));
+        return open().then(function (db) {
+          if (!db) return undefined;
+          return new Promise(function (res) {
+            try { var r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(undefined); }; }
+            catch (e) { res(undefined); }
+          });
+        });
+      },
+      put: function (k, v) {
+        mem.set(k, v);
+        return open().then(function (db) {
+          if (!db) return;
+          try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) { /* ignore */ }
+        });
+      },
+      clear: function () { mem.clear(); return open().then(function (db) { if (db) try { db.transaction('kv', 'readwrite').objectStore('kv').clear(); } catch (e) { /* ignore */ } }); }
+    };
+  }
+
+  function natKey(s) { return (s.match(/\d+|[a-z]+/gi) || []).map(function (x) { return /^\d+$/.test(x) ? ('0000000000' + x).slice(-10) : x.toLowerCase(); }).join('.'); }
+  function natSortDesc(a) { return a.slice().sort(function (x, y) { var kx = natKey(x), ky = natKey(y); return kx < ky ? 1 : kx > ky ? -1 : 0; }); }
+
+  function GH() {
+    this.token = '';
+    this.cache = makeCache();
+    this.rate = { remaining: null, limit: null, reset: null };
+    this.calls = 0;
+    this.inflight = 0; this.queue = [];
+  }
+  GH.prototype.setToken = function (t) { this.token = t || ''; };
+
+  GH.prototype._limit = function (fn) {
+    var self = this;
+    return new Promise(function (resolve, reject) {
+      function run() {
+        self.inflight++;
+        fn().then(resolve, reject).then(function () { self.inflight--; var nx = self.queue.shift(); if (nx) nx(); });
+      }
+      if (self.inflight < 8) run(); else self.queue.push(run);
+    });
+  };
+
+  GH.prototype.api = function (path, ttlMs) {
+    var self = this, url = 'https://api.github.com' + path, ttl = ttlMs == null ? 3600000 : ttlMs;
+    return this.cache.get('api:' + url).then(function (hit) {
+      if (hit && Date.now() - hit.t < ttl) return hit.v;
+      return self._limit(function () {
+        self.calls++;
+        var h = { Accept: 'application/vnd.github+json' };
+        if (self.token) h.Authorization = 'Bearer ' + self.token;
+        return fetch(url, { headers: h }).then(function (r) {
+          var rem = r.headers.get('x-ratelimit-remaining');
+          if (rem != null) { self.rate.remaining = +rem; self.rate.limit = +r.headers.get('x-ratelimit-limit'); self.rate.reset = +r.headers.get('x-ratelimit-reset'); }
+          if (r.status === 403 || r.status === 429) { var e = new Error('GitHub API rate limit reached (60 requests per hour without a token). Add a token in Settings or wait.'); e.code = 'RATE'; throw e; }
+          if (!r.ok) { var e2 = new Error('GitHub API ' + r.status + ' for ' + path); e2.code = r.status; throw e2; }
+          return r.json();
+        }).then(function (j) { self.cache.put('api:' + url, { t: Date.now(), v: j }); return j; });
+      });
+    });
+  };
+
+  GH.prototype.raw = function (repo, ref, path) {
+    var self = this;
+    var url = 'https://raw.githubusercontent.com/' + repo + '/' + encodeURIComponent(ref) + '/' + path.split('/').map(encodeURIComponent).join('/');
+    return this.cache.get('raw:' + url).then(function (hit) {
+      if (typeof hit === 'string') return hit;
+      return self._limit(function () {
+        return fetch(url).then(function (r) {
+          if (!r.ok) { var e = new Error('raw ' + r.status + ' ' + path); e.code = r.status; throw e; }
+          return r.text();
+        });
+      }).then(function (t) { self.cache.put('raw:' + url, t); return t; });
+    });
+  };
+
+  function treePath(repo, ref, path, recursive) {
+    var p = '/repos/' + repo + '/git/trees/' + encodeURIComponent(ref);
+    if (path) p += ':' + path.split('/').map(encodeURIComponent).join('/');
+    return p + (recursive ? '?recursive=1' : '');
+  }
+  GH.prototype.listDirs = function (repo, ref, path, filterRe) {
+    return this.api(treePath(repo, ref, path, false)).then(function (j) {
+      var names = (j.tree || []).filter(function (e) { return e.type === 'tree' && (!filterRe || filterRe.test(e.path)); }).map(function (e) { return e.path; });
+      return natSortDesc(names);
+    });
+  };
+  GH.prototype.listTags = function (repo) {
+    return this.api('/repos/' + repo + '/tags?per_page=100').then(function (j) { return natSortDesc(j.map(function (t) { return t.name; })); });
+  };
+  /* name -> [{path, rev}] sorted newest revision first */
+  GH.prototype.indexTree = function (repo, ref, path) {
+    return this.api(treePath(repo, ref, path, true)).then(function (j) {
+      var idx = new Map();
+      (j.tree || []).forEach(function (e) {
+        if (e.type !== 'blob' || !/\.yang$/.test(e.path)) return;
+        var base = e.path.split('/').pop().replace(/\.yang$/, ''), at = base.indexOf('@');
+        var name = at > 0 ? base.slice(0, at) : base, rev = at > 0 ? base.slice(at + 1) : '';
+        if (!idx.has(name)) idx.set(name, []);
+        idx.get(name).push({ path: e.path, rev: rev });
+      });
+      idx.forEach(function (v) { v.sort(function (a, b) { return a.rev < b.rev ? 1 : a.rev > b.rev ? -1 : 0; }); });
+      return { index: idx, truncated: !!j.truncated, files: (j.tree || []).length };
+    });
+  };
+
+  var API = { GH: GH, natSortDesc: natSortDesc };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GHLIB = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* GH-END */
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var gh = new GHLIB.GH();
+  var NATSORT = GHLIB.natSortDesc;
+
+  /* ---------------------------------------------------------------- source registry */
+  var REG = {
+    'cisco-xe':  { repo: 'fork', root: 'vendor/cisco/xe', depth: 1, filter: /^\d+$/, rel1: 'Release folder' },
+    'cisco-xr':  { repo: 'fork', root: 'vendor/cisco/xr', depth: 1, filter: /^\d+$/, rel1: 'Release folder' },
+    'cisco-nx':  { repo: 'fork', root: 'vendor/cisco/nx', depth: 1, filter: /^\d/, rel1: 'Release folder' },
+    'ietf':      { repo: 'fork', root: 'standard/ietf/RFC', depth: 0, extra: ['standard/iana'] },
+    'openconfig':{ repo: 'openconfig/public', ref: 'tags', root: 'release/models', depth: 0, rel1: 'Release tag' },
+    'juniper':   { repo: 'Juniper/yang', ref: 'master', root: '', depth: 2, filter: /^\d/, rel1: 'Version', rel2: 'Release' },
+    'arista':    { repo: 'aristanetworks/yang', ref: 'master', root: '', depth: 1, filter: /^EOS-/, rel1: 'EOS release' },
+    'nokia-srl': { repo: 'nokia/srlinux-yang-models', ref: 'tags', root: '', depth: 0, rel1: 'Release tag' },
+    'nokia-sros':{ repo: 'nokia/7x50_YangModels', ref: 'master', root: '', depth: 1, filter: /^latest_sros_/, rel1: 'SR OS release' },
+    'huawei':    { repo: 'Huawei/yang', ref: 'master', root: 'network-router', depth: 2, filter: /^\d/, rel1: 'Version', rel2: 'Device' },
+    'nvidia':    { repo: 'NVIDIA/networking-yang', ref: 'main', root: 'CumulusLinux', depth: 1, filter: /^\d/, rel1: 'Release' }
+  };
+  var NOTES = {
+    'cisco-xe': ['Cisco IOS XE: native paths need origin rfc7951 and the module name on the first element (confirmed on a Catalyst 9300, 17.15.04).',
+      'Cisco IOS XE 17.15: Get does not support operational data filtering, ONCE subscriptions are refused, PROTO works for Subscribe only.',
+      'Cisco IOS XE: the gNMI state must be Provisioned (show gnxi state detail) or every call fails with "Device has not been provisioned".'],
+    'openconfig': ['OpenConfig paths use no origin and no module name. Support on a device is partial: always check the path returns data.'],
+    'other': ['Origin and prefix rules for this vendor are not confirmed. Change them in "Origin and prefix rules" and test one path first.']
+  };
+
+  /* ---------------------------------------------------------------- state */
+  var S = {
+    fork: { repo: 'Divyam-Shah29/yang', ref: 'main' },
+    caps: null, groups: [], ws: new GP.Workspace(), local: new Map(), sel: new Map(), capVer: new Map(),
+    aux: {}, active: null, profiles: {}, bulk: new Set()
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') el.className = attrs[k]; else if (k === 'text') el.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] != null) el.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    return el;
+  }
+  function chip(text, cls, title) { return h('span', { class: 'chip ' + (cls || ''), text: text, title: title || null }); }
+  function toast(msg, cls) { var n = $('capsNote'); n.textContent = ''; if (msg) n.appendChild(h('div', { class: 'notice ' + (cls || ''), text: msg })); }
+  function repoOf(reg) { return reg.repo === 'fork' ? S.fork.repo : reg.repo; }
+  function refOf(reg, chosen) { return reg.repo === 'fork' ? S.fork.ref : (reg.ref === 'tags' ? chosen : reg.ref); }
+
+  /* ---------------------------------------------------------------- header */
+  function setHdr() { var hd = $('hdr'); if (hd && hd.offsetHeight > 0) document.documentElement.style.setProperty('--hdr', hd.offsetHeight + 'px'); }
+  function drawHeader() {
+    $('srcChip').textContent = 'Fork: ' + S.fork.repo + '@' + S.fork.ref;
+    var r = gh.rate, c = $('rateChip');
+    var low = r.remaining != null && r.remaining < 10, mid = r.remaining != null && r.remaining < 25;
+    c.textContent = 'API: ' + (r.remaining == null ? '-' : r.remaining + ' left');
+    c.className = 'chip' + (low ? ' bad' : mid ? ' warn' : '');
+    var when = r.reset ? new Date(r.reset * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    c.title = 'GitHub API requests left this hour (module files do not count)' + (when ? '. Resets at ' + when + '.' : '');
+    var b = $('rateBanner'), key = low ? r.remaining + '|' + when : '';
+    if (!low) { b.hidden = true; b.removeAttribute('data-k'); }
+    else if (b.getAttribute('data-k') !== key) {
+      b.hidden = false; b.setAttribute('data-k', key); b.textContent = '';
+      b.appendChild(h('span', { text: 'Only ' + r.remaining + ' GitHub API request' + (r.remaining === 1 ? '' : 's') + ' left' + (when ? ' (resets at ' + when + ')' : '') + '. Add a token in Settings to raise the limit to 5000 per hour.' }));
+      b.appendChild(h('button', { class: 'btn small', type: 'button', text: 'Open Settings', onclick: function () { $('setBtn').click(); } }));
+    }
+    $('loadbar').hidden = !S.groups.some(function (g) { return g.status === 'listing' || g.status === 'indexing'; });
+    setHdr(); syncFlow();
+  }
+  setInterval(drawHeader, 1200);
+  $('themeBtn').addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme');
+    var dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+  $('setBtn').addEventListener('click', function () { $('fRepo').value = S.fork.repo; $('fRef').value = S.fork.ref; $('dlg').showModal(); });
+  $('dlgForm').addEventListener('submit', function (e) {
+    var v = e.submitter && e.submitter.value;
+    if (v !== 'ok') return;
+    var repo = $('fRepo').value.trim(), ref = $('fRef').value.trim() || 'main';
+    if (/^[\w.-]+\/[\w.-]+$/.test(repo)) { S.fork.repo = repo; S.fork.ref = ref; }
+    gh.setToken($('fTok').value.trim());
+    resetSources(); drawHeader(); if (S.caps) buildGroups();
+  });
+  $('clrCache').addEventListener('click', function () { gh.cache.clear(); toast('Cached files cleared.', 'ok'); });
+
+  /* ---------------------------------------------------------------- step 1 */
+  var SAMPLE = 'gNMI version: 0.4.0\nsupported models:\n  - Cisco-IOS-XE-arp-oper, Cisco Systems, Inc., 2022-11-01\n  - Cisco-IOS-XE-cdp-oper, Cisco Systems, Inc., 2023-11-01\n  - Cisco-IOS-XE-device-hardware-oper, Cisco Systems, Inc., 2024-07-10\n  - Cisco-IOS-XE-environment-oper, Cisco Systems, Inc., 2024-03-01\n  - Cisco-IOS-XE-interfaces-oper, Cisco Systems, Inc., 2024-07-01\n  - Cisco-IOS-XE-lldp-oper, Cisco Systems, Inc., 2024-07-01\n  - Cisco-IOS-XE-matm-oper, Cisco Systems, Inc., 2022-11-01\n  - Cisco-IOS-XE-memory-oper, Cisco Systems, Inc., 2022-11-01\n  - Cisco-IOS-XE-platform-oper, Cisco Systems, Inc., 2023-03-01\n  - Cisco-IOS-XE-poe-oper, Cisco Systems, Inc., 2024-07-10\n  - Cisco-IOS-XE-process-cpu-oper, Cisco Systems, Inc., 2022-11-01\n  - Cisco-IOS-XE-transceiver-oper, Cisco Systems, Inc., 2023-11-01\n  - Cisco-IOS-XE-vlan-oper, Cisco Systems, Inc., 2022-11-01\n  - openconfig-interfaces, OpenConfig working group, 2.3.0\n  - openconfig-lldp, OpenConfig working group, 0.2.1\n  - openconfig-platform, OpenConfig working group, 0.12.1\n  - openconfig-system, OpenConfig working group, 0.10.1\n  - ietf-interfaces, IETF NETMOD (NETCONF Data Modeling Language) Working Group, 2014-05-08\nsupported encodings:\n  - JSON\n  - JSON_IETF\n  - PROTO\n';
+  var capsTimer = null;
+  $('caps').addEventListener('input', function () { clearTimeout(capsTimer); capsTimer = setTimeout(onCaps, 250); });
+  $('sampleBtn').addEventListener('click', function () { $('caps').value = SAMPLE; onCaps(); });
+  $('clearBtn').addEventListener('click', function () { $('caps').value = ''; onCaps(); });
+
+  function onCaps() {
+    var txt = $('caps').value, sum = $('capsSummary'); sum.textContent = '';
+    toast('');
+    if (!txt.trim()) { S.caps = null; S.groups = []; renderAll(); return; }
+    var c = GP.parseCapabilities(txt);
+    if (!c.models.length) { S.caps = null; toast('No models found. Paste the full output of the capabilities command (the "supported models" list or the supportedModels JSON).', 'bad'); S.groups = []; renderAll(); return; }
+    S.caps = c;
+    S.capVer = new Map(c.models.map(function (m) { return [m.name, m.version]; }));
+    sum.appendChild(chip(c.models.length + ' models', 'ok'));
+    sum.appendChild(chip('Vendor: ' + GP.guessVendor(c.models), 'acc'));
+    if (c.gnmiVersion) sum.appendChild(chip('gNMI ' + c.gnmiVersion));
+    if (c.encodings.length) sum.appendChild(chip(c.encodings.join(', ')));
+    if (c.encodings.length && c.encodings.map(function (e) { return e.toUpperCase(); }).indexOf('JSON_IETF') < 0) {
+      toast('This device does not list JSON_IETF. Set the encoding to json in step 4.', 'warn');
+    }
+    S.ws = new GP.Workspace();
+    buildGroups();
+  }
+
+  /* ---------------------------------------------------------------- step 2: groups and releases */
+  function resetSources() { S.ws = new GP.Workspace(); S.aux = {}; S.bulk = new Set(); }
+  function buildGroups() {
+    S.groups = GP.groupModels(S.caps.models).map(function (g) {
+      var reg = REG[g.id] || null;
+      return { id: g.id, label: g.label, src: g.src, models: g.models, reg: reg, status: reg ? 'idle' : 'nosource', rel1s: [], rel2s: [], rel1: '', rel2: '', index: null, err: '' };
+    });
+    renderAll();
+    S.groups.forEach(function (g, i) { if (g.reg) setTimeout(function () { initGroup(g); }, i * 150); });
+  }
+
+  function initGroup(g) {
+    g.status = 'listing'; g.err = ''; renderGroups();
+    var reg = g.reg, repo = repoOf(reg), p;
+    if (reg.ref === 'tags') p = gh.listTags(repo).then(function (t) { return ['master'].concat(t); });
+    else if (reg.depth === 0) p = Promise.resolve([S.fork.ref]);
+    else p = gh.listDirs(repo, refOf(reg), reg.root, reg.filter);
+    return p.then(function (list) {
+      g.rel1s = list;
+      g.rel1 = reg.ref === 'tags' ? (list[1] || list[0]) : list[0] || '';
+      var sv = S.savedRel && S.savedRel[g.id]; if (sv && sv.rel1 && list.indexOf(sv.rel1) >= 0) g.rel1 = sv.rel1;
+      if (reg.depth === 2) return pickRel2(g);
+    }).then(function () { return indexGroup(g); }).catch(function (e) { g.status = 'error'; g.err = e.message; renderGroups(); });
+  }
+  function pickRel2(g) {
+    var reg = g.reg;
+    return gh.listDirs(repoOf(reg), refOf(reg), (reg.root ? reg.root + '/' : '') + g.rel1, null).then(function (l) { g.rel2s = l; var sv2 = S.savedRel && S.savedRel[g.id]; g.rel2 = (sv2 && sv2.rel2 && l.indexOf(sv2.rel2) >= 0) ? sv2.rel2 : (l[0] || ''); });
+  }
+  function releasePath(g) {
+    var reg = g.reg, parts = [];
+    if (reg.root) parts.push(reg.root);
+    if (reg.depth >= 1 && g.rel1) parts.push(g.rel1);
+    if (reg.depth === 2 && g.rel2) parts.push(g.rel2);
+    if (reg.depth === 0 && reg.repo === 'fork') return reg.root;
+    return parts.join('/');
+  }
+  function indexGroup(g) {
+    var reg = g.reg, base = releasePath(g), ref = refOf(reg, g.rel1);
+    g.status = 'indexing'; renderGroups();
+    return gh.indexTree(repoOf(reg), ref, base).then(function (r) {
+      g.index = { repo: repoOf(reg), ref: ref, base: base, map: r.index, truncated: r.truncated, files: r.files };
+      g.status = 'ready'; g.err = '';
+      S.ws = new GP.Workspace(); S.bulk = new Set();
+      renderGroups(); renderModels(); renderUsecases();
+    }).catch(function (e) { g.status = 'error'; g.err = e.message; renderGroups(); });
+  }
+  function changeRelease(g, level, v) {
+    if (S.savedRel) delete S.savedRel[g.id];
+    if (level === 1) { g.rel1 = v; if (g.reg.depth === 2) { g.rel2s = []; g.rel2 = ''; pickRel2(g).then(function () { indexGroup(g); }); return; } }
+    else g.rel2 = v;
+    indexGroup(g);
+  }
+
+  /* probe the release whose model revisions match this device (Cisco folders only: flat folders, raw fetches, no API calls) */
+  function autoDetect(g, btn) {
+    var probes = g.models.filter(function (m) { return m.version && /-oper$/.test(m.name); });
+    var step = Math.max(1, Math.floor(probes.length / 5)); probes = probes.filter(function (m, i) { return i % step === 0; }).slice(0, 5);
+    if (!probes.length) { g.err = 'No models with a revision to probe.'; renderGroups(); return; }
+    btn.disabled = true; btn.textContent = 'Detecting...';
+    var cand = g.rel1s.slice(0, 40), score = {}, done = 0, total = cand.length * probes.length;
+    cand.forEach(function (rel) { score[rel] = 0; });
+    var reg = g.reg;
+    var jobs = [];
+    cand.forEach(function (rel) {
+      probes.forEach(function (m) {
+        jobs.push(gh.raw(repoOf(reg), refOf(reg), reg.root + '/' + rel + '/' + m.name + '.yang').then(function (t) {
+          var rv = (t.match(/revision\s+"?(\d{4}-\d{2}-\d{2})/) || [])[1];
+          if (rv === m.version) score[rel]++;
+        }).catch(function () { }).then(function () { done++; btn.textContent = 'Detecting ' + Math.round(done * 100 / total) + '%'; }));
+      });
+    });
+    Promise.all(jobs).then(function () {
+      var best = cand.slice().sort(function (a, b) { return score[b] - score[a]; })[0];
+      g.detect = best + ' (' + score[best] + ' of ' + probes.length + ' probe models match)';
+      g.rel1 = best; btn.disabled = false; renderGroups(); indexGroup(g);
+    });
+  }
+
+  function renderGroups() {
+    var box = $('groups'); box.textContent = '';
+    if (!S.groups.length) { box.appendChild(h('div', { class: 'empty', text: 'Paste the Capabilities output first.' })); return; }
+    var t = h('table'), thead = h('thead', null, h('tr', null, h('th', { text: 'Models' }), h('th', { text: 'Source' }), h('th', { text: 'Release' }), h('th', { text: 'Status' })));
+    t.appendChild(thead);
+    var tb = h('tbody'); t.appendChild(tb);
+    S.groups.forEach(function (g) {
+      var tr = h('tr');
+      var first = h('td', null, h('div', { class: 'gname' }, h('span', { class: 'vd', 'data-vendor': g.id }), g.label), h('div', { class: 'muted small', text: g.models.length + ' models' }));
+      if (g.src) first.appendChild(chip(g.src.verified ? 'rules confirmed' : 'rules unconfirmed', g.src.verified ? 'ok' : 'warn', 'Origin and prefix rules for building paths'));
+      tr.appendChild(first);
+      var srcTd = h('td');
+      if (g.reg) srcTd.appendChild(h('div', { class: 'mono', text: repoOf(g.reg) + (g.reg.root ? ' / ' + g.reg.root : '') }));
+      else srcTd.appendChild(h('div', { class: 'muted small', text: 'No known repository. Load .yang files from disk below.' }));
+      tr.appendChild(srcTd);
+      var relTd = h('td');
+      if (g.reg && g.rel1s.length && (g.reg.depth >= 1 || g.reg.ref === 'tags')) {
+        var s1 = h('select', { 'aria-label': g.reg.rel1 || 'Release', onchange: function () { changeRelease(g, 1, s1.value); } });
+        g.rel1s.forEach(function (r) { var o = h('option', { value: r, text: r }); if (r === g.rel1) o.selected = true; s1.appendChild(o); });
+        relTd.appendChild(h('label', { class: 'muted small' }, (g.reg.rel1 || 'Release') + ' ', s1));
+        if (g.reg.depth === 2 && g.rel2s.length) {
+          var s2 = h('select', { 'aria-label': g.reg.rel2, onchange: function () { changeRelease(g, 2, s2.value); } });
+          g.rel2s.forEach(function (r) { var o = h('option', { value: r, text: r }); if (r === g.rel2) o.selected = true; s2.appendChild(o); });
+          relTd.appendChild(h('div', { style: 'margin-top:4px' }, h('label', { class: 'muted small' }, g.reg.rel2 + ' ', s2)));
+        }
+        if (/^cisco-/.test(g.id)) {
+          var db = h('button', { class: 'btn small', type: 'button', style: 'margin-top:6px', text: 'Auto-detect release', title: 'Compares model revisions in the Capabilities output with each release folder' });
+          db.addEventListener('click', function () { autoDetect(g, db); });
+          relTd.appendChild(h('div', null, db));
+          if (g.detect) relTd.appendChild(h('div', { class: 'muted small', text: 'Best match: ' + g.detect }));
+        }
+      } else if (g.reg && g.reg.depth === 0) relTd.appendChild(h('span', { class: 'muted small', text: 'Single folder' }));
+      tr.appendChild(relTd);
+      var st = h('td');
+      var m = { idle: ['Waiting', ''], listing: ['Listing releases...', 'warn'], indexing: ['Reading file list...', 'warn'], ready: ['Ready', 'ok'], error: ['Error', 'bad'], nosource: ['Local files only', 'warn'] }[g.status];
+      st.appendChild(chip(m[0], m[1]));
+      if (g.status === 'listing' || g.status === 'indexing') st.appendChild(h('div', { class: 'progress indet', role: 'progressbar', 'aria-label': 'Loading' }, h('i')));
+      if (g.status === 'ready' && g.index) {
+        var found = g.models.filter(function (x) { return g.index.map.has(x.name); }).length;
+        st.appendChild(h('div', { class: 'muted small', text: found + ' of ' + g.models.length + ' models found in this release' }));
+        if (g.index.truncated) st.appendChild(h('div', { class: 'notice warn', text: 'The file list was truncated by GitHub; some models may be missing.' }));
+      }
+      if (g.err) st.appendChild(h('div', { class: 'notice bad', text: g.err }));
+      if (g.status === 'error') st.appendChild(h('button', { class: 'btn small', type: 'button', text: 'Retry', onclick: function () { initGroup(g); } }));
+      tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    box.appendChild(t);
+    var done = S.groups.some(function (g) { return g.status === 'ready'; });
+    $('st1').classList.toggle('done', !!S.caps); $('st2').classList.toggle('done', done);
+    syncFlow();
+    if (typeof renderCoverage === 'function') renderCoverage();
+  }
+
+  $('localFiles').addEventListener('change', function (e) {
+    var files = Array.prototype.slice.call(e.target.files), n = 0;
+    Promise.all(files.map(function (f) { return f.text().then(function (t) { var m = t.match(/^\s*(?:sub)?module\s+([^\s{]+)/m); if (m) { S.local.set(m[1], t); n++; } }); })).then(function () {
+      $('localCount').textContent = S.local.size + ' files loaded';
+      S.ws = new GP.Workspace(); S.bulk = new Set(); renderModels(); renderUsecases();
+    });
+  });
+
+  /* ---------------------------------------------------------------- module resolution and tree loading */
+  function pickEntry(list, name) {
+    if (!list || !list.length) return null;
+    var v = S.capVer.get(name);
+    for (var i = 0; i < list.length; i++) if (v && list[i].rev === v) return list[i];
+    return list[0];
+  }
+  function ensureAux(id) {
+    if (S.aux[id]) return S.aux[id];
+    var reg = REG[id];
+    var p;
+    if (id === 'ietf') {
+      p = Promise.all([reg.root].concat(reg.extra || []).map(function (path) { return gh.indexTree(repoOf(reg), S.fork.ref, path).then(function (r) { return { repo: repoOf(reg), ref: S.fork.ref, base: path, map: r.index }; }); }));
+    } else {
+      p = gh.listTags(repoOf(reg)).then(function (t) { var ref = t[0] || 'master'; return gh.indexTree(repoOf(reg), ref, reg.root).then(function (r) { return [{ repo: repoOf(reg), ref: ref, base: reg.root, map: r.index }]; }); });
+    }
+    S.aux[id] = p.catch(function () { return []; });
+    return S.aux[id];
+  }
+  function fetchFrom(ix, name) {
+    var e = pickEntry(ix.map.get(name), name); if (!e) return null;
+    return gh.raw(ix.repo, ix.ref, (ix.base ? ix.base + '/' : '') + e.path);
+  }
+  function resolveText(name, g) {
+    if (S.local.has(name)) return Promise.resolve(S.local.get(name));
+    if (g && g.index) { var t = fetchFrom(g.index, name); if (t) return t.catch(function () { return null; }); }
+    var order = [];
+    S.groups.forEach(function (x) { if (x !== g && x.index && x.index.map.has(name)) order.push(Promise.resolve([x.index])); });
+    if (/^(ietf-|iana-)/.test(name)) order.push(ensureAux('ietf'));
+    if (/^openconfig-/.test(name)) order.push(ensureAux('openconfig'));
+    return order.reduce(function (acc, pr) {
+      return acc.then(function (r) { if (r) return r; return pr.then(function (ixs) { for (var i = 0; i < ixs.length; i++) { var t = fetchFrom(ixs[i], name); if (t) return t.catch(function () { return null; }); } return null; }); });
+    }, Promise.resolve(null));
+  }
+  function loadTree(name, g, onNote) {
+    var notFound = new Set();
+    function step(round) {
+      if (!S.ws.has(name)) {
+        return resolveText(name, g).then(function (t) {
+          if (!t) throw new Error('Model ' + name + ' was not found in the selected release.');
+          S.ws.add(t); return step(round);
+        });
+      }
+      var miss = new Set(), r = S.ws.stateTree(name, miss);
+      var need = Array.from(miss).filter(function (m) { return !S.ws.has(m) && !notFound.has(m); });
+      if (!need.length || round > 25) return { res: r, notFound: Array.from(notFound) };
+      if (onNote) onNote('Loading ' + need.length + ' dependency file(s)...');
+      return Promise.all(need.map(function (m) {
+        return resolveText(m, g).then(function (t) { if (t) { try { S.ws.add(t); } catch (e) { notFound.add(m); } } else notFound.add(m); });
+      })).then(function () { return step(round + 1); });
+    }
+    return Promise.resolve(step(0));
+  }
+  /* loading every model of the group lets augmentations from the other models appear in each tree */
+  function loadAllGroup(g, onProg) {
+    if (S.bulk.has(g.id)) return Promise.resolve();
+    S.bulk.add(g.id);
+    var todo = g.models.filter(function (m) { return !S.ws.has(m.name) && !/deviation|-ext$/.test(m.name); }), done = 0;
+    return Promise.all(todo.map(function (m) {
+      return resolveText(m.name, g).then(function (t) { if (t) try { S.ws.add(t); } catch (e) { /* skip */ } }).catch(function () { }).then(function () { done++; if (onProg) onProg(done, todo.length); });
+    }));
+  }
+  function groupOfModel(name) { var s = GP.sourceOf(name); var id = s ? s.id : 'other'; return S.groups.filter(function (g) { return g.id === id; })[0] || null; }
+
+  /* ---------------------------------------------------------------- selection */
+  function chainData(chain) { return chain.map(function (n) { return { name: n.name, kind: n.kind, ns: n.ns, keys: n.keys || [] }; }); }
+  function selId(g, mod, chain) { return g.id + '|' + mod + '|' + chain.map(function (n) { return n.name; }).join('/'); }
+  function isSel(g, mod, chain) { return S.sel.has(selId(g, mod, chain)); }
+  function toggleSel(g, mod, chain, on, label, silent) {
+    var id = selId(g, mod, chain);
+    if (on === undefined) on = !S.sel.has(id);
+    if (on) { if (!S.sel.has(id)) S.sel.set(id, { id: id, group: g.id, module: mod, label: label || '', chain: chainData(chain) }); }
+    else S.sel.delete(id);
+    if (!silent) renderOutput();
+  }
+
+  /* ---------------------------------------------------------------- step 3 */
+  function renderAll() { renderGroups(); renderModels(); renderUsecases(); renderOutput(); }
+  $('modFilter').addEventListener('input', renderModels);
+
+  function modStatus(m, g) {
+    if (S.ws.has(m.name)) return 'ok';
+    if (S.local.has(m.name)) return 'ok';
+    if (g && g.index && !g.index.map.has(m.name) && !/^(ietf-|iana-|openconfig-)/.test(m.name)) return 'bad';
+    return '';
+  }
+  function renderModels() {
+    var box = $('models'); box.textContent = '';
+    if (!S.caps) { box.appendChild(h('div', { class: 'empty', text: 'No models yet.' })); $('modCount').textContent = ''; return; }
+    var q = $('modFilter').value.trim().toLowerCase(), shown = 0;
+    S.groups.forEach(function (g) {
+      g.models.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }).forEach(function (m) {
+        if (q && m.name.toLowerCase().indexOf(q) < 0) return;
+        shown++;
+        var st = modStatus(m, g);
+        var row = h('div', { class: 'model' + (S.active && S.active.name === m.name ? ' active' : ''), tabindex: '0', role: 'button', title: m.org || '' });
+        row.appendChild(h('span', { class: 'dot ' + st, title: st === 'ok' ? 'loaded' : st === 'bad' ? 'not found in the selected release' : 'not loaded yet' }));
+        row.appendChild(h('span', { class: 'mono', text: m.name, style: 'flex:1' }));
+        if (m.version) row.appendChild(h('span', { class: 'muted small', text: m.version }));
+        var open = function () { openModel(m, g); };
+        row.addEventListener('click', open); row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        box.appendChild(row);
+      });
+    });
+    if (!shown) box.appendChild(h('div', { class: 'empty', text: 'No models match.' }));
+    $('modCount').textContent = shown + ' of ' + S.caps.models.length + ' models';
+  }
+
+  function openModel(m, g) {
+    S.active = { name: m.name, g: g };
+    renderModels();
+    var v = $('viewer'); v.textContent = '';
+    var prog = h('div', { class: 'progress' }, h('i')); var msg = h('div', { class: 'muted small', text: 'Loading ' + m.name + '...' });
+    v.appendChild(msg); v.appendChild(prog);
+    var bar = prog.firstChild;
+    var go = function () {
+      return loadTree(m.name, g, function (t) { msg.textContent = t; }).then(function (r) {
+        if (!r.res) throw new Error('Could not build a tree for ' + m.name + '.');
+        renderViewer(m, g, r);
+      });
+    };
+    var pre = Promise.resolve();
+    if (g && g.id === 'openconfig' && !S.bulk.has('openconfig')) {
+      msg.textContent = 'Loading the other OpenConfig models so augmentations are included...';
+      pre = loadAllGroup(g, function (d, t) { bar.style.width = Math.round(d * 100 / t) + '%'; });
+    }
+    pre.then(go).catch(function (e) { v.textContent = ''; v.appendChild(h('div', { class: 'notice bad', text: e.message })); renderModels(); });
+  }
+
+  /*VIEWER-START*/
+  /* viewer v2: replaces the text between VIEWER-START and VIEWER-END. Helpers are prefixed vw. */
+  var _vwCur = null;
+
+  function vwLeafKind(k) { return k === 'leaf' || k === 'leaf-list' || k === 'anydata' || k === 'anyxml'; }
+
+  function vwTypeClass(t) {
+    t = String(t || '').toLowerCase();
+    if (!t) return 'other';
+    if (t === 'boolean') return 'bool';
+    if (/(^|:)(enumeration|identityref|bits)$/.test(t)) return 'enum';
+    if (/(timeticks|timestamp|date-and-time|(^|:)date$|time-of-day)/.test(t)) return 'time';
+    if (/(^|:)(u?int(8|16|32|64)|decimal64|counter(32|64)?|gauge(32|64)?|zero-based-counter(32|64)?|percent|percentage|float|double|number)$/.test(t)) return 'num';
+    if (t === 'leafref' || t === 'instance-identifier') return 'ref';
+    if (/(^|:)(string|binary|[a-z0-9-]*address[a-z0-9-]*|[a-z0-9-]*prefix|hostname|domain-name|uri|url|port-number|dscp)$/.test(t) || /^(inet|yang):/.test(t)) return 'str';
+    return 'other';
+  }
+  var VW_TYPE_LABEL = { num: 'number or counter', str: 'text or address', bool: 'true or false', enum: 'one of a fixed set', time: 'time value', ref: 'reference to another node', other: 'other type' };
+
+  function vwHl(text, q) {
+    var frag = document.createDocumentFragment();
+    if (!q) { frag.appendChild(document.createTextNode(text)); return frag; }
+    var lt = text.toLowerCase(), lq = q.toLowerCase(), i = 0, at;
+    while ((at = lt.indexOf(lq, i)) >= 0) {
+      if (at > i) frag.appendChild(document.createTextNode(text.slice(i, at)));
+      var mk = document.createElement('mark'); mk.className = 'hl'; mk.textContent = text.slice(at, at + q.length); frag.appendChild(mk);
+      i = at + q.length;
+    }
+    if (i < text.length) frag.appendChild(document.createTextNode(text.slice(i)));
+    return frag;
+  }
+
+  function vwLeafCount(n) {
+    if (n._lc != null) return n._lc;
+    var c = 0;
+    (n.children || []).forEach(function (ch) { c += vwLeafKind(ch.kind) ? 1 : vwLeafCount(ch); });
+    n._lc = c; return c;
+  }
+  function vwCollectLeaves(n, chain, out) {
+    (n.children || []).forEach(function (ch) {
+      var c = chain.concat([ch]);
+      if (vwLeafKind(ch.kind)) out.push(c); else vwCollectLeaves(ch, c, out);
+    });
+  }
+
+  function renderViewer(m, g, r) {
+    renderModels();
+    var me = { dead: false }; if (_vwCur) _vwCur.dead = true; _vwCur = me;
+    var v = $('viewer'); v.textContent = '';
+    var nodes = r.res.nodes;
+    var leaves = GP.leavesOf(nodes).filter(function (l) { return l.node.kind !== 'container' && l.node.kind !== 'list'; });
+    var ucs = GP.USECASES.filter(function (u) { return u.models.test(m.name); });
+    var nameOf = function (x) { return x.name; };
+    function keyOf(chain) { return chain.map(nameOf).join('/'); }
+    var star = new Set();
+    ucs.forEach(function (u) { GP.suggestFor(u, nodes, 400).forEach(function (l) { star.add(keyOf(l.chain)); }); });
+
+    /* header and notices (unchanged behaviour) */
+    var head = h('div', { class: 'row', style: 'margin-bottom:8px' }, h('strong', { class: 'mono', text: m.name }), chip(leaves.length + ' state leaves'));
+    if (m.version) head.appendChild(chip('device revision ' + m.version));
+    var u = S.ws.units.get(m.name);
+    if (u && u.revision && m.version && u.revision !== m.version) head.appendChild(chip('file revision ' + u.revision, 'warn', 'The YANG file in the selected release differs from the device revision'));
+    if (g && g.id !== 'openconfig' && !S.bulk.has(g.id)) {
+      var bb = h('button', { class: 'btn small', type: 'button', text: 'Include augmentations from other models', title: 'Loads every model of this group so nodes added by other modules appear' });
+      bb.addEventListener('click', function () { bb.disabled = true; bb.textContent = 'Loading...'; loadAllGroup(g, function (d, t) { bb.textContent = 'Loading ' + d + '/' + t; }).then(function () { openModel(m, g); }); });
+      head.appendChild(bb);
+    }
+    v.appendChild(head);
+    if (r.notFound.length) v.appendChild(h('div', { class: 'notice warn', text: 'Dependencies not found, so parts of the tree may be missing: ' + r.notFound.slice(0, 6).join(', ') + (r.notFound.length > 6 ? ', ...' : '') }));
+    if (r.res.skipped) v.appendChild(h('div', { class: 'muted small', text: r.res.applied + ' augmentation(s) applied, ' + r.res.skipped + ' target(s) not found among loaded models.' }));
+    if (!nodes.length) { v.appendChild(h('div', { class: 'empty', text: 'This module has no read-only (state) nodes. It may hold configuration, RPCs or types only.' })); return; }
+
+    /* controls */
+    var search = h('input', { type: 'text', placeholder: 'Search by name, or type a path fragment containing /', style: 'flex:1;min-width:200px', 'aria-label': 'Search this tree' });
+    var count = h('span', { class: 'chip', 'aria-live': 'polite' });
+    var selChip = h('span', { class: 'chip acc', 'aria-live': 'polite' });
+    var onlySel = h('input', { type: 'checkbox' });
+    var onlyLbl = h('label', { class: 'row small muted vonly' }, onlySel, 'Show only selected');
+    var sugBtn = h('button', { class: 'btn small', type: 'button', text: 'Select recommended', title: 'Selects the leaves that match the suggested metric sets for this model' });
+    var clrBtn = h('button', { class: 'btn small', type: 'button', text: 'Deselect all in this model' });
+    var expBtn = h('button', { class: 'btn small', type: 'button', text: 'Expand all' });
+    var colBtn = h('button', { class: 'btn small', type: 'button', text: 'Collapse all' });
+    var tools1 = h('div', { class: 'row vtools' }, search, count);
+    var tools2 = h('div', { class: 'row vtools' });
+    /* no bulk select: you choose the paths */
+    tools2.appendChild(expBtn); tools2.appendChild(colBtn); tools2.appendChild(clrBtn); tools2.appendChild(onlyLbl); tools2.appendChild(selChip);
+    v.appendChild(tools1); v.appendChild(tools2);
+    var treeBox = h('div', { class: 'tree', id: 'treeBox' }); v.appendChild(treeBox);
+    var crumb = h('nav', { class: 'vcrumb', 'aria-label': 'Path of the current node' });
+    var pathText = h('span', { class: 'mono vpath', text: 'Hover or focus a node to see its gNMI path.' });
+    var copyPath = h('button', { class: 'btn small', type: 'button', text: 'Copy path', disabled: 'disabled' });
+    var copyCmd = h('button', { class: 'btn small', type: 'button', text: 'Copy one command', disabled: 'disabled', title: 'One gnmic get command for this path, using the connection fields in step 4' });
+    var pathbar = h('div', { class: 'pathbar' }, pathText, h('div', { class: 'row vact' }, copyPath, copyCmd));
+    v.appendChild(crumb); v.appendChild(pathbar);
+    v.appendChild(h('div', { class: 'vhint muted small', text: 'Keyboard: Up and Down move, Right expands, Left collapses, Space ticks, Enter copies the path, A selects all leaves below, N clears them.' }));
+
+    /* state */
+    var rootRecs = [], allRecs = [], flatRecs = [], mode = 'tree', cur = null, expandTok = 0, selInfo = null, drawnOnly = false;
+
+    function pathFor(chain) { return GP.buildPath(chain, optsFor(g)); }
+    function oneCommand(chain) {
+      var cmds = GP.buildCommands([pathFor(chain)], { address: $('cAddr').value.trim(), port: +$('cPort').value || 50052, user: $('cUser').value.trim(), tls: $('cTls').value, ca: $('cCa').value.trim(), encoding: $('cEnc').value, split: 'one', hideHistory: $('cHide').checked });
+      return cmds[0] || '';
+    }
+    function copyText(text, btn, label) {
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      else { fallbackCopy(text); done(); }
+    }
+
+    function selKeySet() {
+      var keys = new Set(), pre = new Set(), cnt = new Map();
+      S.sel.forEach(function (it) {
+        if (it.module !== m.name || it.group !== g.id) return;
+        var parts = it.chain.map(nameOf), acc = '';
+        keys.add(parts.join('/'));
+        parts.forEach(function (p, i) { acc = acc ? acc + '/' + p : p; pre.add(acc); if (i < parts.length - 1) cnt.set(acc, (cnt.get(acc) || 0) + 1); });
+      });
+      return { keys: keys, pre: pre, cnt: cnt };
+    }
+    function updateCounter() {
+      var n = 0; S.sel.forEach(function (it) { if (it.module === m.name && it.group === g.id) n++; });
+      selChip.textContent = n + ' selected in this model';
+    }
+    function syncRec(rec) {
+      var on = isSel(g, m.name, rec.chain);
+      rec.cb.checked = on; rec.line.classList.toggle('sel', on); rec.li.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (rec.below) { var k = selInfo.cnt.get(rec.key) || 0; rec.below.textContent = k + ' selected below'; rec.below.style.display = k ? '' : 'none'; }
+    }
+    function syncAll() { selInfo = selKeySet(); allRecs.forEach(syncRec); flatRecs.forEach(syncRec); updateCounter(); }
+    function afterSel() { selInfo = selKeySet(); allRecs.forEach(function (x) { if (x.below) syncRec(x); }); updateCounter(); }
+
+    function visibleRecs() {
+      if (mode === 'flat') return flatRecs;
+      var out = [];
+      (function walk(list) { list.forEach(function (x) { out.push(x); if (x.expandable && x.expanded && x.kids) walk(x.kids); }); })(rootRecs);
+      return out;
+    }
+    function focusRec(rec) {
+      allRecs.concat(flatRecs).forEach(function (x) { if (x.li.getAttribute('tabindex') === '0') x.li.setAttribute('tabindex', '-1'); });
+      rec.li.setAttribute('tabindex', '0'); rec.li.focus();
+      if (rec.li.scrollIntoView) rec.li.scrollIntoView({ block: 'nearest' });
+    }
+    function setCur(rec) {
+      cur = rec; crumb.textContent = '';
+      rec.chain.forEach(function (n, i) {
+        if (i) crumb.appendChild(document.createTextNode(' / '));
+        var b = h('button', { class: 'crumb', type: 'button', text: n.name + (n.kind === 'list' ? '*' : ''), title: 'Show ' + n.name + ' in the tree' });
+        b.addEventListener('click', function () { revealPath(rec.chain.slice(0, i + 1).map(nameOf)); });
+        crumb.appendChild(b);
+      });
+      pathText.textContent = pathFor(rec.chain);
+      copyPath.removeAttribute('disabled'); copyCmd.removeAttribute('disabled');
+    }
+
+    function ensureKids(rec) {
+      if (rec.kids) return;
+      rec.sub = h('ul', { role: 'group' }); rec.kids = [];
+      rec.n.children.forEach(function (ch) {
+        if (onlySel.checked && !selInfo.pre.has(keyOf(rec.chain.concat([ch])))) return;
+        var k = makeRec(ch, rec.chain, rec, rec.depth + 1); rec.kids.push(k); rec.sub.appendChild(k.li);
+      });
+      rec.sub.style.display = 'none'; rec.li.appendChild(rec.sub);
+    }
+    function setExpanded(rec, on) {
+      if (!rec.expandable) return;
+      if (on) ensureKids(rec);
+      if (!rec.kids) return;
+      rec.expanded = on; rec.sub.style.display = on ? '' : 'none';
+      rec.tg.textContent = on ? '▾' : '▸'; rec.li.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+
+    function typeChip(n) {
+      var cls = vwTypeClass(n.type);
+      return h('span', { class: 'ty t-' + cls, text: (n.type || n.kind) + (n.units ? ' (' + n.units + ')' : ''), title: 'type ' + n.type + ' - ' + VW_TYPE_LABEL[cls] });
+    }
+
+    function bulk(rec, on) {
+      var out = []; vwCollectLeaves(rec.n, rec.chain, out);
+      if (!out.length) return;
+      if (on && out.length > 100 && !window.confirm('Select all ' + out.length + ' state leaves under ' + rec.n.name + '?')) return;
+      out.forEach(function (c) { toggleSel(g, m.name, c, on, '', true); });
+      renderOutput(); syncAll();
+    }
+
+    function makeRec(n, chain, parent, depth) {
+      var c = chain.concat([n]), key = keyOf(c);
+      var isCont = n.kind === 'container' || n.kind === 'list';
+      var rec = { n: n, chain: c, key: key, parent: parent, depth: depth, expandable: isCont && n.children.length > 0, expanded: false, kids: null, sub: null };
+      var selected = isSel(g, m.name, c);
+      var li = h('li', { role: 'treeitem', tabindex: '-1', 'aria-level': String(depth + 1), 'aria-checked': selected ? 'true' : 'false' });
+      var cb = h('input', { type: 'checkbox', tabindex: '-1', 'aria-label': 'Select ' + n.name + (isCont ? ' (container path)' : '') });
+      cb.checked = selected;
+      var tg = h('span', { class: 'tg', 'aria-hidden': 'true', text: rec.expandable ? '▸' : '' });
+      var line = h('div', { class: 'node' + (selected ? ' sel' : '') });
+      var nm = h('span', { class: 'nm' + (rec.expandable ? ' exp' : ''), text: n.name + (n.kind === 'list' ? '*' : ''), title: n.desc || '' });
+      line.appendChild(tg); line.appendChild(cb); line.appendChild(nm);
+      if (n.kind === 'list') line.appendChild(h('span', { class: 'tag list', text: 'list [' + n.keys.join(', ') + ']', title: 'List keys' }));
+      else if (n.kind === 'container') line.appendChild(h('span', { class: 'tag', text: 'container' }));
+      else {
+        line.appendChild(typeChip(n));
+        var pl = chain[chain.length - 1];
+        if (pl && pl.kind === 'list' && pl.keys.indexOf(n.name) >= 0) line.appendChild(h('span', { class: 'tag key', text: 'key', title: 'This leaf is a key of the list ' + pl.name }));
+      }
+      if (star.has(key)) line.appendChild(h('span', { class: 'star', text: '★', title: 'Often monitored (a hint only; nothing is selected for you)' }));
+      if (rec.expandable) {
+        rec.below = h('span', { class: 'tag below', style: 'display:none' });
+        line.appendChild(rec.below);
+        var lc = vwLeafCount(n);
+        if (lc) {
+          var all = h('button', { class: 'btn tiny', type: 'button', tabindex: '-1', text: 'all (' + lc + ')', title: 'Select all ' + lc + ' state leaves below ' + n.name, 'aria-label': 'Select all ' + lc + ' leaves below ' + n.name });
+          var none = h('button', { class: 'btn tiny', type: 'button', tabindex: '-1', text: 'none', title: 'Deselect every leaf below ' + n.name, 'aria-label': 'Deselect all leaves below ' + n.name });
+          all.addEventListener('click', function () { bulk(rec, true); });
+          none.addEventListener('click', function () { bulk(rec, false); });
+          line.appendChild(h('span', { class: 'vrowact' }, all, none));
+        }
+        var toggle = function () { setExpanded(rec, !rec.expanded); };
+        tg.addEventListener('click', toggle); nm.addEventListener('click', toggle);
+      }
+      cb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      cb.addEventListener('change', function () {
+        toggleSel(g, m.name, c, cb.checked);
+        line.classList.toggle('sel', cb.checked); li.setAttribute('aria-checked', cb.checked ? 'true' : 'false');
+        afterSel(); focusRec(rec);
+      });
+      line.addEventListener('mouseenter', function () { setCur(rec); });
+      li.appendChild(line);
+      rec.li = li; rec.cb = cb; rec.tg = tg; rec.line = line; li._rec = rec;
+      allRecs.push(rec);
+      return rec;
+    }
+
+    function makeFlatRec(c, q) {
+      var n = c[c.length - 1], key = keyOf(c), selected = isSel(g, m.name, c);
+      var rec = { n: n, chain: c, key: key, flat: true, expandable: false, expanded: false, kids: null };
+      var li = h('li', { role: 'treeitem', tabindex: '-1', 'aria-level': '1', 'aria-checked': selected ? 'true' : 'false' });
+      var cb = h('input', { type: 'checkbox', tabindex: '-1', 'aria-label': 'Select ' + n.name }); cb.checked = selected;
+      var line = h('div', { class: 'node' + (selected ? ' sel' : '') });
+      var nm = h('span', { class: 'nm', title: n.desc || '' }); nm.appendChild(vwHl(key, q));
+      line.appendChild(cb); line.appendChild(nm);
+      if (n.kind === 'container' || n.kind === 'list') line.appendChild(h('span', { class: 'tag' + (n.kind === 'list' ? ' list' : ''), text: n.kind }));
+      else line.appendChild(typeChip(n));
+      if (star.has(key)) line.appendChild(h('span', { class: 'star', text: '★', title: 'Often monitored (a hint only; nothing is selected for you)' }));
+      var show = h('button', { class: 'btn tiny', type: 'button', tabindex: '-1', text: 'Show in tree', 'aria-label': 'Show ' + n.name + ' in the tree' });
+      show.addEventListener('click', function () { revealPath(c.map(nameOf)); });
+      line.appendChild(h('span', { class: 'vrowact' }, show));
+      cb.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      cb.addEventListener('change', function () {
+        toggleSel(g, m.name, c, cb.checked);
+        line.classList.toggle('sel', cb.checked); li.setAttribute('aria-checked', cb.checked ? 'true' : 'false');
+        afterSel(); focusRec(rec);
+      });
+      line.addEventListener('mouseenter', function () { setCur(rec); });
+      li.appendChild(line);
+      rec.li = li; rec.cb = cb; rec.line = line; li._rec = rec;
+      return rec;
+    }
+
+    function expandAll() {
+      var tok = ++expandTok, queue = rootRecs.slice(), done = 0;
+      (function step() {
+        if (me.dead || tok !== expandTok) return;
+        var t = 0;
+        while (queue.length && t < 250) {
+          var x = queue.shift(); t++; done++;
+          if (x.expandable) { setExpanded(x, true); if (x.kids) queue.push.apply(queue, x.kids); }
+        }
+        if (queue.length) { count.textContent = 'Expanding... ' + done + ' rows'; setTimeout(step, 0); }
+        else if (mode === 'tree') count.textContent = '';
+      })();
+    }
+    function collapseAll() {
+      expandTok++;
+      allRecs.forEach(function (x) { if (x.expandable && x.kids) setExpanded(x, false); });
+      if (mode === 'tree') count.textContent = '';
+    }
+
+    function draw() {
+      expandTok++;
+      treeBox.textContent = ''; allRecs = []; rootRecs = []; flatRecs = []; cur = null;
+      selInfo = selKeySet(); drawnOnly = onlySel.checked;
+      var q = search.value.trim(), ul;
+      if (!q) {
+        mode = 'tree'; count.textContent = '';
+        ul = h('ul', { role: 'tree', 'aria-label': 'State tree of ' + m.name });
+        nodes.forEach(function (n) {
+          if (drawnOnly && !selInfo.pre.has(n.name)) return;
+          var rec = makeRec(n, [], null, 0); rootRecs.push(rec); ul.appendChild(rec.li);
+        });
+        if (!rootRecs.length) ul.appendChild(h('li', { class: 'empty', text: 'Nothing is selected in this model yet.' }));
+        treeBox.appendChild(ul);
+        if (drawnOnly) expandAll(); else rootRecs.forEach(function (x) { setExpanded(x, true); });
+        if (rootRecs[0]) rootRecs[0].li.setAttribute('tabindex', '0');
+      } else {
+        mode = 'flat';
+        var lq = q.toLowerCase(), usePath = lq.indexOf('/') >= 0, matches = [], total = 0;
+        (function walk(list, chain) {
+          list.forEach(function (n) {
+            var c = chain.concat([n]), key = keyOf(c);
+            var hit = usePath ? key.toLowerCase().indexOf(lq) >= 0 : n.name.toLowerCase().indexOf(lq) >= 0;
+            if (hit && drawnOnly && !selInfo.keys.has(key)) hit = false;
+            if (hit) { total++; if (matches.length < 300) matches.push(c); }
+            walk(n.children || [], c);
+          });
+        })(nodes, []);
+        count.textContent = total ? (total > matches.length ? matches.length + ' of ' + total + ' matches' : total + ' match' + (total === 1 ? '' : 'es')) : 'no matches';
+        ul = h('ul', { role: 'tree', 'aria-label': 'Search results in ' + m.name }); ul.style.paddingLeft = '4px';
+        if (!matches.length) ul.appendChild(h('li', { class: 'empty', text: 'Nothing matches.' }));
+        matches.forEach(function (c) { var rec = makeFlatRec(c, q); flatRecs.push(rec); ul.appendChild(rec.li); });
+        treeBox.appendChild(ul);
+        if (total > matches.length) treeBox.appendChild(h('div', { class: 'muted small', text: 'Showing the first 300 matches. Narrow the search.' }));
+        if (flatRecs[0]) flatRecs[0].li.setAttribute('tabindex', '0');
+      }
+      updateCounter();
+    }
+
+    function revealPath(names) {
+      var key = names.join('/');
+      if (search.value.trim()) search.value = '';
+      if (onlySel.checked && !selInfo.pre.has(key)) onlySel.checked = false;
+      if (mode !== 'tree' || drawnOnly !== onlySel.checked || !rootRecs.length) draw();
+      var list = rootRecs, rec = null;
+      for (var i = 0; i < names.length; i++) {
+        rec = list.filter(function (x) { return x.n.name === names[i]; })[0];
+        if (!rec) break;
+        if (i < names.length - 1) { if (!rec.expandable) break; setExpanded(rec, true); list = rec.kids || []; }
+      }
+      if (rec) { focusRec(rec); setCur(rec); rec.line.classList.add('flash'); setTimeout(function () { rec.line.classList.remove('flash'); }, 1700); }
+    }
+
+    /* events */
+    search.addEventListener('input', draw);
+    onlySel.addEventListener('change', draw);
+    expBtn.addEventListener('click', expandAll);
+    colBtn.addEventListener('click', collapseAll);
+    clrBtn.addEventListener('click', function () {
+      Array.from(S.sel.values()).forEach(function (it) { if (it.module === m.name && it.group === g.id) S.sel.delete(it.id); });
+      renderOutput(); if (onlySel.checked) draw(); else syncAll();
+    });
+    sugBtn.addEventListener('click', function () {
+      ucs.forEach(function (uc) { GP.suggestFor(uc, nodes, 30).forEach(function (l) { toggleSel(g, m.name, l.chain, true, uc.label, true); }); });
+      renderOutput(); if (onlySel.checked) draw(); else syncAll();
+    });
+    copyPath.addEventListener('click', function () { if (cur) copyText(pathFor(cur.chain), copyPath, 'Copy path'); });
+    copyCmd.addEventListener('click', function () { if (cur) copyText(oneCommand(cur.chain), copyCmd, 'Copy one command'); });
+    treeBox.addEventListener('focusin', function (e) { var li = e.target.closest && e.target.closest('li[role=treeitem]'); if (li && li._rec) setCur(li._rec); });
+    treeBox.addEventListener('keydown', function (e) {
+      var t = e.target, li = t.closest && t.closest('li[role=treeitem]');
+      if (!li || !li._rec) return;
+      if (t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      var rec = li._rec, list = visibleRecs(), i = list.indexOf(rec), nx = null;
+      switch (e.key) {
+        case 'ArrowDown': nx = list[i + 1]; break;
+        case 'ArrowUp': nx = list[i - 1]; break;
+        case 'Home': nx = list[0]; break;
+        case 'End': nx = list[list.length - 1]; break;
+        case 'ArrowRight':
+          if (rec.expandable) { if (!rec.expanded) { setExpanded(rec, true); e.preventDefault(); return; } nx = rec.kids && rec.kids[0]; }
+          break;
+        case 'ArrowLeft':
+          if (rec.expandable && rec.expanded) { setExpanded(rec, false); e.preventDefault(); return; }
+          nx = rec.parent; break;
+        case ' ': e.preventDefault(); rec.cb.click(); return;
+        case 'Enter': e.preventDefault(); setCur(rec); copyText(pathFor(rec.chain), copyPath, 'Copy path'); return;
+        case 'a': case 'A': if (rec.expandable) { e.preventDefault(); bulk(rec, true); } return;
+        case 'n': case 'N': if (rec.expandable) { e.preventDefault(); bulk(rec, false); } return;
+        default: return;
+      }
+      e.preventDefault();
+      if (nx) focusRec(nx);
+    });
+
+    draw();
+    $('st3').classList.add('done');
+  }
+
+  /*VIEWER-END*/
+
+    /* ---------------------------------------------------------------- find paths: you type what you want, the page lists matching paths; nothing is selected for you */
+  var TOPICS = [['CPU', 'cpu'], ['Memory', 'memory'], ['Traffic', 'octets'], ['Errors', 'error'], ['Status', 'oper-status'], ['Temperature', 'temperature'], ['Power', 'power'], ['MAC addresses', 'mac'], ['ARP', 'arp'], ['Neighbours', 'neighbor'], ['VLAN', 'vlan'], ['Uptime', 'uptime'], ['Serial number', 'serial']];
+  var TOPIC_Q = { 'if-status': 'oper-status', 'if-traffic': 'octets', 'if-errors': 'error', cpu: 'cpu', memory: 'memory', env: 'temperature', mac: 'mac', arp: 'arp', neighbors: 'neighbor', vlan: 'vlan', routing: 'bgp', poe: 'poe', optics: 'transceiver', inventory: 'serial' };
+  var PS = { idx: new Map(), wsRef: null, shown: 60, running: false, again: false, status: '' };
+
+  function setIdxInfo(t) { var el = $('idxInfo'); if (el) el.textContent = t; }
+  function skipModel(n) { return /deviation|-ext$/.test(n); }
+
+  function buildIdx(name, missOut) {
+    var g = groupOfModel(name), items = [], miss = new Set();
+    try {
+      var r = S.ws.stateTree(name, miss);
+      if (r) GP.leavesOf(r.nodes).forEach(function (l) {
+        var n = l.node; if (n.kind === 'container' || n.kind === 'list') return;
+        items.push({ mod: name, g: g, chain: l.chain, path: l.chain.map(function (x) { return x.name; }).join('/'), leaf: n.name, type: n.type || n.kind, desc: n.desc || '' });
+      });
+    } catch (e) { /* a module that cannot be built is skipped */ }
+    miss.forEach(function (m) { if (!S.ws.has(m)) missOut.set(m, g); });
+    PS.idx.set(name, items);
+    return miss.size;
+  }
+  /* index every loaded model; fetch the helper modules that some trees need, then rebuild those trees */
+  function indexAll(done, round) {
+    round = round || 0;
+    var names = S.caps.models.map(function (m) { return m.name; }).filter(function (n) { return S.ws.has(n) && !skipModel(n) && !PS.idx.has(n); });
+    var missMap = new Map(), withMiss = [], i = 0;
+    (function chunk() {
+      var t0 = Date.now();
+      while (i < names.length && Date.now() - t0 < 25) { if (buildIdx(names[i], missMap)) withMiss.push(names[i]); i++; }
+      if (i < names.length) { setIdxInfo('Indexing ' + i + ' of ' + names.length + ' models...'); return setTimeout(chunk, 0); }
+      var need = Array.from(missMap.keys());
+      if (!need.length || round >= 3) return done();
+      setIdxInfo('Loading ' + need.length + ' helper file(s)...');
+      Promise.all(need.map(function (m) { return resolveText(m, missMap.get(m)).then(function (t) { if (t) try { S.ws.add(t); } catch (e) { /* skip */ } }).catch(function () { }); })).then(function () {
+        withMiss.forEach(function (n) { PS.idx.delete(n); });
+        indexAll(done, round + 1);
+      });
+    })();
+  }
+  function ensureIndexed(done) {
+    if (PS.wsRef !== S.ws) { PS.idx.clear(); PS.wsRef = S.ws; }
+    var pending = S.groups.filter(function (g) { return (g.status === 'ready') && !S.bulk.has(g.id); });
+    var seq = Promise.resolve();
+    pending.forEach(function (g) {
+      seq = seq.then(function () { return loadAllGroup(g, function (d, t) { setIdxInfo('Loading ' + g.label + ': ' + d + ' of ' + t + ' files...'); }); });
+    });
+    seq.then(function () { indexAll(done); });
+  }
+
+  function runSearch(reset) {
+    if (reset) PS.shown = 60;
+    if (!S.caps) return;
+    if (PS.running) { PS.again = true; return; }
+    var q = ($('pathQ').value || '').trim().toLowerCase();
+    if (!q) { drawResults(q); return; }
+    PS.running = true;
+    ensureIndexed(function () { PS.running = false; drawResults(q); if (PS.again) { PS.again = false; runSearch(false); } });
+  }
+
+  function scoreOf(it, toks) {
+    var s = 0, leaf = it.leaf.toLowerCase(), path = it.path.toLowerCase(), mod = it.mod.toLowerCase();
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (leaf === t) s += 60; else if (leaf.indexOf(t) === 0) s += 45; else if (leaf.indexOf(t) >= 0) s += 35;
+      else if (path.indexOf(t) >= 0) s += 20; else if (mod.indexOf(t) >= 0) s += 10; else return -1;
+    }
+    /* values you can graph rank above flags and text; a model whose name holds the word ranks above one that does not */
+    var ty = String(it.type || '').toLowerCase();
+    if (/(^|:)(u?int\d*|decimal64|counter\d*|gauge\d*|percent\w*|timeticks\d*|timestamp)$/.test(ty)) s += 25; else if (ty === 'boolean') s -= 40;
+    for (var j = 0; j < toks.length; j++) if (mod.indexOf(toks[j]) >= 0) s += 30;
+    return s - it.chain.length * 0.5;
+  }
+
+  function drawResults(q) {
+    var res = $('pathRes'); if (!res) return;
+    res.textContent = '';
+    var loaded = S.caps.models.filter(function (m) { return S.ws.has(m.name); }).length;
+    var searchable = S.caps.models.filter(function (m) { return !skipModel(m.name); }).length;
+    setIdxInfo('Searching ' + PS.idx.size + ' of ' + searchable + ' models' + (loaded < searchable ? ' (the rest are not loaded yet or not found in the selected release)' : ''));
+    $('idxBtn').hidden = !(S.groups.some(function (g) { return g.status === 'ready' && !S.bulk.has(g.id); }));
+    if (!q) {
+      $('pathCount').textContent = '';
+      res.appendChild(h('div', { class: 'empty', text: 'Type what you want to monitor, or pick a topic. Matching paths from your device models appear here and you tick the ones you want. Nothing is selected for you.' }));
+      return;
+    }
+    var toks = q.split(/\s+/).filter(Boolean), gf = $('pathGrp').value, hits = [];
+    PS.idx.forEach(function (items) {
+      items.forEach(function (it) {
+        if (!it.g || (gf && it.g.id !== gf)) return;
+        var sc = scoreOf(it, toks); if (sc >= 0) hits.push({ it: it, s: sc });
+      });
+    });
+    hits.sort(function (a, b) { return b.s - a.s || (a.it.path < b.it.path ? -1 : 1); });
+    $('pathCount').textContent = hits.length + ' match' + (hits.length === 1 ? '' : 'es');
+    var waiting = S.groups.some(function (g) { return g.status === 'idle' || g.status === 'listing' || g.status === 'indexing'; });
+    if (!hits.length && waiting) { res.appendChild(h('div', { class: 'empty', text: 'Waiting for the sources in step 2 to finish loading...' })); return; }
+    if (!hits.length) { res.appendChild(h('div', { class: 'empty', text: PS.idx.size ? 'No path matches "' + q + '". Try a shorter word, for example "octets" instead of "in-octets", or search a model name.' : 'No models are loaded yet. Check that step 2 shows a ready source, or load .yang files from disk.' })); return; }
+    hits.slice(0, PS.shown).forEach(function (x) {
+      var it = x.it, id = selId(it.g, it.mod, it.chain);
+      var cb = h('input', { type: 'checkbox', 'aria-label': 'Select ' + it.path, 'data-id': id });
+      cb.checked = S.sel.has(id);
+      cb.addEventListener('change', function () { toggleSel(it.g, it.mod, it.chain, cb.checked); });
+      var open = h('button', { class: 'btn small', type: 'button', text: 'Open in tree', title: 'Open the model and see this leaf among its siblings' });
+      open.addEventListener('click', function () { var m = S.caps.models.filter(function (z) { return z.name === it.mod; })[0]; if (m) { openModel(m, it.g); var v = $('viewer'); if (v && v.scrollIntoView) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      var gp = itemPath({ group: it.g.id, chain: it.chain });
+      res.appendChild(h('label', { class: 'pr', title: it.desc || '' }, cb,
+        h('div', { class: 'pbody' }, h('div', { class: 'p1', text: it.path }), h('div', { class: 'p2' }, it.mod + ' · ' + it.type + ' · ' + it.g.label), h('div', { class: 'p3', text: gp })), open));
+    });
+    if (hits.length > PS.shown) {
+      var more = h('button', { class: 'btn', type: 'button', text: 'Show more (' + (hits.length - PS.shown) + ' left)' });
+      more.addEventListener('click', function () { PS.shown += 60; drawResults(q); });
+      res.appendChild(more);
+    }
+  }
+  function syncResultChecks() {
+    var res = $('pathRes'); if (!res) return;
+    Array.prototype.forEach.call(res.querySelectorAll('input[data-id]'), function (cb) { cb.checked = S.sel.has(cb.getAttribute('data-id')); });
+  }
+  var _renderOutput = renderOutput;
+  renderOutput = function () { _renderOutput.apply(this, arguments); syncResultChecks(); };
+
+  function renderUsecases() {
+    var chips = $('topicChips'); if (!chips) return;
+    chips.textContent = '';
+    if (!S.caps) { var r0 = $('pathRes'); r0.textContent = ''; r0.appendChild(h('div', { class: 'empty', text: 'Paste the Capabilities output first.' })); setIdxInfo(''); $('pathCount').textContent = ''; $('idxBtn').hidden = true; return; }
+    TOPICS.forEach(function (t) {
+      var b = h('button', { class: 'chipbtn', type: 'button', text: t[0], title: 'Search for "' + t[1] + '"' });
+      b.addEventListener('click', function () { $('pathQ').value = t[1]; runSearch(true); $('pathQ').focus(); });
+      chips.appendChild(b);
+    });
+    var sel = $('pathGrp'), cur = sel.value; sel.textContent = '';
+    sel.appendChild(h('option', { value: '', text: 'All sources' }));
+    S.groups.forEach(function (g) { sel.appendChild(h('option', { value: g.id, text: g.label })); });
+    sel.value = Array.prototype.some.call(sel.options, function (o) { return o.value === cur; }) ? cur : '';
+    runSearch(false);
+  }
+  $('pathQ').addEventListener('input', function () { clearTimeout(PS.t); PS.t = setTimeout(function () { runSearch(true); }, 220); });
+  $('pathQ').addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('pathQ').value = ''; runSearch(true); } });
+  $('pathGrp').addEventListener('change', function () { runSearch(true); });
+  $('idxBtn').addEventListener('click', function () { runSearch(true); });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.tagName;
+    if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('pathQ').focus(); }
+  });
+  window.__GP_SEARCH = function (q) { $('pathQ').value = q; runSearch(true); var s = $('s3'); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+  /* ---------------------------------------------------------------- step 4 */
+  function profileOf(gid) {
+    var src = GP.SOURCES.filter(function (s) { return s.id === gid; })[0];
+    var base = src ? { origin: src.origin, prefix: src.prefix } : { origin: '', prefix: 'first' };
+    var rl = originRuleFor(gid); if (rl) base = { origin: rl.origin, prefix: rl.prefix };
+    var o = S.profiles[gid] || {};
+    return { origin: o.origin != null ? o.origin : base.origin, prefix: o.prefix || base.prefix };
+  }
+  function optsFor(g) { var p = profileOf(g.id); return { origin: p.origin, prefix: p.prefix, keys: $('cKeys').value }; }
+  function itemPath(it) {
+    var p = profileOf(it.group);
+    return GP.buildPath(it.chain, { origin: p.origin, prefix: p.prefix, keys: $('cKeys').value });
+  }
+  ['cAddr', 'cPort', 'cUser', 'cTls', 'cCa', 'cSplit', 'cEnc', 'cKeys', 'cHide'].forEach(function (id) { $(id).addEventListener('input', function () { $('caRow').style.display = $('cTls').value === 'tls-ca' ? '' : 'none'; renderOutput(); }); $(id).addEventListener('change', renderOutput); });
+
+  function commandText() {
+    var items = Array.from(S.sel.values());
+    var paths = items.map(itemPath);
+    var uniq = Array.from(new Set(paths));
+    var cmds = GP.buildCommands(uniq, { address: $('cAddr').value.trim(), port: +$('cPort').value || 50052, user: $('cUser').value.trim(), tls: $('cTls').value, ca: $('cCa').value.trim(), encoding: $('cEnc').value, split: $('cSplit').value, chunk: 10, hideHistory: $('cHide').checked });
+    return cmds.join('\n\n');
+  }
+  function renderOutput() {
+    var items = Array.from(S.sel.values());
+    var out = $('cmdOut');
+    out.textContent = items.length ? commandText() : 'Select some paths to see commands here.';
+    $('selSummary').textContent = '';
+    $('selSummary').appendChild(chip(items.length + ' path' + (items.length === 1 ? '' : 's') + ' selected', items.length ? 'ok' : ''));
+    var groups = new Set(items.map(function (i) { return i.group; }));
+    groups.forEach(function (gid) { var p = profileOf(gid); var src = GP.SOURCES.filter(function (s) { return s.id === gid; })[0]; $('selSummary').appendChild(chip((src ? src.vendor : gid) + ': origin ' + (p.origin || 'none') + ', prefix ' + p.prefix, src && src.verified ? 'ok' : 'warn')); });
+    $('st4').classList.toggle('done', items.length > 0);
+    syncFlow();
+    // notes
+    var nb = $('notes'); nb.textContent = '';
+    var shown = new Set();
+    groups.forEach(function (gid) { (NOTES[gid] || (/openconfig/.test(gid) ? NOTES.openconfig : NOTES.other)).forEach(function (t) { if (!shown.has(t)) { shown.add(t); nb.appendChild(h('div', { class: 'notice' + (NOTES[gid] ? '' : ' warn'), text: t })); } }); });
+    // table
+    var tb = $('selTable'); tb.textContent = '';
+    if (!items.length) { tb.appendChild(h('div', { class: 'muted small', text: 'Nothing selected yet.' })); drawProfiles(); return; }
+    S.selOpen = S.selOpen || {};
+    var byMod = new Map();
+    items.forEach(function (it) { if (!byMod.has(it.module)) byMod.set(it.module, []); byMod.get(it.module).push(it); });
+    byMod.forEach(function (list, mod) {
+      var det = h('details', { class: 'selgrp' }); det.open = S.selOpen[mod] !== false;
+      det.addEventListener('toggle', function () { S.selOpen[mod] = det.open; });
+      var rmAll = h('button', { class: 'btn small', type: 'button', text: 'Remove all', 'aria-label': 'Remove all selected paths of ' + mod });
+      rmAll.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); list.forEach(function (it) { S.sel.delete(it.id); }); renderOutput(); if (S.active) refreshViewerChecks(); });
+      det.appendChild(h('summary', null, h('span', { class: 'mono', text: mod }), ' ', chip(list.length + ' path' + (list.length > 1 ? 's' : '')), rmAll));
+      var t = h('table'), b = h('tbody');
+      list.forEach(function (it) {
+        var rm = h('button', { class: 'btn small', type: 'button', text: 'Remove', 'aria-label': 'Remove ' + it.chain[it.chain.length - 1].name, onclick: function () { S.sel.delete(it.id); renderOutput(); if (S.active) refreshViewerChecks(); } });
+        var cp = h('button', { class: 'btn small', type: 'button', text: 'Copy', title: 'Copy this path', 'aria-label': 'Copy path ' + it.chain[it.chain.length - 1].name });
+        cp.addEventListener('click', function () { copyText(itemPath(it), cp); });
+        b.appendChild(h('tr', null, h('td', { class: 'acts' }, cp, rm), h('td', { class: 'mono', text: itemPath(it) })));
+      });
+      t.appendChild(b); det.appendChild(t); tb.appendChild(det);
+    });
+    drawProfiles();
+  }
+  function refreshViewerChecks() { if (S.active && S.active.g) { var m = S.caps.models.filter(function (x) { return x.name === S.active.name; })[0]; if (m) openModel(m, S.active.g); } }
+  var profKey = '';
+  function drawProfiles() {
+    var ids = Array.from(new Set(Array.from(S.sel.values()).map(function (i) { return i.group; })));
+    var k = ids.join(',') + JSON.stringify(S.profiles); if (k === profKey && $('profiles').firstChild) return; profKey = k;
+    var box = $('profiles'); box.textContent = '';
+    if (!ids.length) { box.appendChild(h('p', { class: 'muted', text: 'Appears when paths are selected.' })); return; }
+    ids.forEach(function (gid) {
+      var p = profileOf(gid), src = GP.SOURCES.filter(function (s) { return s.id === gid; })[0];
+      var origin = h('input', { type: 'text', value: p.origin, placeholder: 'none', style: 'width:110px', 'aria-label': 'Origin for ' + gid });
+      var pre = h('select', { 'aria-label': 'Prefix mode for ' + gid });
+      [['first', 'Module name on first element'], ['change', 'Module name when namespace changes'], ['none', 'No module name']].forEach(function (o) { var op = h('option', { value: o[0], text: o[1] }); if (o[0] === p.prefix) op.selected = true; pre.appendChild(op); });
+      var apply = function () { S.profiles[gid] = { origin: origin.value.trim(), prefix: pre.value }; renderOutput(); };
+      origin.addEventListener('change', apply); pre.addEventListener('change', apply);
+      box.appendChild(h('div', { style: 'margin:8px 0' }, h('strong', { text: src ? src.label : gid }), ' ', chip(src && src.verified ? 'confirmed' : 'unconfirmed', src && src.verified ? 'ok' : 'warn'),
+        h('div', { class: 'row', style: 'margin-top:4px' }, h('label', { class: 'muted' }, 'Origin ', origin), h('label', { class: 'muted' }, 'Prefix ', pre))));
+    });
+    box.appendChild(h('p', { class: 'muted small', text: 'Only Cisco IOS XE and OpenConfig rules were confirmed on a real device. For other vendors, test one path and adjust here.' }));
+  }
+
+  /* ---------------------------------------------------------------- origin rules: looked up once, remembered */
+  var RULES_URL = 'https://raw.githubusercontent.com/Divyam-Shah29/gnmi-path-finder/main/rules/origin-rules.json';
+  var RULES_KEY = 'gpf.rules.v1', LOCAL_KEY = 'gpf.localrules.v1', RULES_TTL = 6 * 3600 * 1000;
+  var ORULES = { rules: {"schema":1,"updated":"2026-12-02","about":"Which gNMI origin and module-name prefix to use for a path. One rule per device vendor + model group (+ optional OS release prefix). status: tested = worked on a real device; documented = the vendor guide states the origin; example-only = the guide shows it in an example but does not state a rule; unverified = a guess. Combinations with no rule fall back to the page's built-in guess and are shown as 'not researched'. See docs/research-notes.md for what was checked and not found.","rules":[{"vendor":"Cisco IOS XE","group":"cisco-xe","osMatch":"","origin":"rfc7951","prefix":"first","status":"tested","evidence":"Cisco-IOS-XE-process-cpu-oper returned data with origin rfc7951 and the module name on the first element. The Cisco guide does not state this; it was found by testing.","device":"Catalyst 9300-24T, IOS XE 17.15.04","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Cisco IOS XE","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Section 'gNMI Namespace': a blank origin behaves like openconfig and the path carries no module name.","device":"","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Arista","group":"arista","osMatch":"","origin":"eos_native","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests with origin eos_native are processed as native path requests. Example: eos_native:/Kernel/proc/cpu/utilization/total. Native paths are Sysdb/Smash style, with no YANG module prefix. Needs the OCTA eos-native provider under management api gnmi.","device":"","source":"https://aristanetworks.github.io/openmgmt/configuration/openconfig","checked":"2026-12-02"},{"vendor":"Arista","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests without the eos_native origin are treated as OpenConfig. The example path interfaces/interface[name=Ethernet1]/state/admin-status has no origin and no module prefix.","device":"","source":"https://aristanetworks.github.io/openmgmt/examples/gnmi-clients/gnmic","checked":"2026-12-02"},{"vendor":"Juniper","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"documented","evidence":"Junos telemetry guide: when the origin is unspecified it defaults to openconfig, and setting it explicitly is recommended. Example paths such as /interfaces/interface[name='lo0']/state have no module prefix.","device":"","source":"https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"nokia-srl","osMatch":"","origin":"","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: the origin defaults to native. The guide does not state whether the first path element needs the srl_nokia-... module name; a response example shows module-prefixed names.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: clients can specify an origin such as openconfig in the path prefix. The guide does not describe a module-name rule for OpenConfig paths.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"}]}, from: 'built-in copy', updated: '', local: [], busy: false, err: '' };
+  ORULES.updated = ORULES.rules.updated; ORULES.rules = ORULES.rules.rules;
+  var ORIGINS = ['', 'openconfig', 'rfc7951', 'legacy'];
+  var STATUS = { tested: ['tested on a device', 'ok'], documented: ['documented', 'ok'], 'example-only': ['example only', 'warn'], unverified: ['unverified', 'warn'] };
+
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
+  function validRules(d) {
+    return d && Array.isArray(d.rules) && d.rules.every(function (r) { return r && typeof r.group === 'string' && typeof r.origin === 'string' && ['first', 'change', 'none'].indexOf(r.prefix) >= 0; });
+  }
+  ORULES.local = (lsGet(LOCAL_KEY) || []).filter(function (r) { return r && typeof r.group === 'string'; });
+  (function () { var c = lsGet(RULES_KEY); if (c && c.data && validRules(c.data)) { ORULES.rules = c.data.rules; ORULES.updated = c.data.updated || ''; ORULES.from = 'saved copy from GitHub'; ORULES.fetched = c.t; } })();
+
+  function loadRules(force) {
+    var c = lsGet(RULES_KEY);
+    if (!force && c && c.t && Date.now() - c.t < RULES_TTL) return Promise.resolve();
+    ORULES.busy = true; ORULES.err = ''; renderOrigin();
+    var req = Promise.race([fetch(RULES_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timed out')); }, 6000); })]);
+    return req.then(function (d) {
+      if (!validRules(d)) throw new Error('the rules file has an unexpected format');
+      ORULES.rules = d.rules; ORULES.updated = d.updated || ''; ORULES.from = 'GitHub'; ORULES.fetched = Date.now();
+      lsSet(RULES_KEY, { t: Date.now(), data: d });
+    }).catch(function (e) { ORULES.err = 'Could not refresh the rules (' + e.message + '). Using the ' + ORULES.from + '.'; }).then(function () { ORULES.busy = false; renderOutput(); renderOrigin(); });
+  }
+
+  function deviceVendor() { return S.caps ? GP.guessVendor(S.caps.models) : ''; }
+  function osVersion() { return ($('osVer').value || '').trim(); }
+  /* best rule for a group: your own confirmed rules first, then the shared ones; a rule with an OS prefix needs a matching version */
+  function originRuleFor(gid) {
+    var v = deviceVendor(), os = osVersion(), best = null, bs = -1;
+    ORULES.local.concat(ORULES.rules).forEach(function (r, i) {
+      if (r.group !== gid || (r.vendor && r.vendor !== v)) return;
+      if (r.osMatch && os.indexOf(r.osMatch) !== 0) return;
+      var s = (i < ORULES.local.length ? 100 : 0) + (r.vendor ? 10 : 0) + (r.osMatch ? r.osMatch.length : 0);
+      if (s > bs) { bs = s; best = r; }
+    });
+    return best;
+  }
+
+  function renderOrigin() {
+    var card = $('originCard'); if (!card) return;
+    card.hidden = !S.caps; if (!S.caps) return;
+    var info = $('rulesInfo'); info.textContent = '';
+    info.appendChild(document.createTextNode('Rules: ' + ORULES.rules.length + ' from the ' + ORULES.from + (ORULES.updated ? ', updated ' + ORULES.updated : '') + (ORULES.local.length ? ', plus ' + ORULES.local.length + ' you confirmed' : '') + '. '));
+    var rf = h('button', { class: 'btn small', type: 'button', text: ORULES.busy ? 'Refreshing...' : 'Refresh', title: 'Download the latest shared rules from GitHub' });
+    rf.disabled = ORULES.busy; rf.addEventListener('click', function () { loadRules(true); });
+    info.appendChild(rf);
+    if (ORULES.err) info.appendChild(h('div', { class: 'notice warn', text: ORULES.err }));
+    var box = $('originRows'); box.textContent = '';
+    var t = h('table'), tb = h('tbody');
+    t.appendChild(h('thead', null, h('tr', null, h('th', { text: 'Models from' }), h('th', { text: 'Origin' }), h('th', { text: 'Module name' }), h('th', { text: 'Status' }), h('th', { text: '' }))));
+    S.groups.forEach(function (g) {
+      var rule = originRuleFor(g.id), p = profileOf(g.id), edited = !!S.profiles[g.id];
+      var o = h('input', { type: 'text', value: p.origin, placeholder: 'none', list: 'originList', style: 'width:100px', 'aria-label': 'Origin for ' + g.label });
+      var pre = h('select', { 'aria-label': 'Module name mode for ' + g.label });
+      [['first', 'On first element'], ['change', 'When namespace changes'], ['none', 'Not used']].forEach(function (x) { var op = h('option', { value: x[0], text: x[1] }); if (x[0] === p.prefix) op.selected = true; pre.appendChild(op); });
+      var apply = function () { S.profiles[g.id] = { origin: o.value.trim(), prefix: pre.value }; renderOutput(); renderOrigin(); };
+      o.addEventListener('change', apply); pre.addEventListener('change', apply);
+      var st = edited ? ['edited by you', 'warn'] : rule ? (STATUS[rule.status] || ['unverified', 'warn']) : ['not researched', 'warn'];
+      var why = edited ? 'You changed this. It is used in the commands but not saved as a rule until you click "Worked on my device".' : rule ? (rule.evidence || '') + (rule.device ? ' Device: ' + rule.device + '.' : '') : 'Built-in guess. No vendor documentation or device test is recorded for this combination.';
+      var ok = h('button', { class: 'btn small', type: 'button', text: 'Worked on my device', title: 'Remember this origin for this vendor and software version so it is used next time' });
+      ok.addEventListener('click', function () {
+        var cur = profileOf(g.id), os = osVersion();
+        ORULES.local = ORULES.local.filter(function (r) { return !(r.group === g.id && r.vendor === deviceVendor() && (r.osMatch || '') === os); });
+        ORULES.local.push({ vendor: deviceVendor(), group: g.id, osMatch: os, origin: cur.origin, prefix: cur.prefix, status: 'tested', evidence: 'Confirmed by you with a real Get on your device.', device: os ? 'software ' + os : '', source: '', checked: new Date().toISOString().slice(0, 10) });
+        lsSet(LOCAL_KEY, ORULES.local); delete S.profiles[g.id]; renderOutput(); renderOrigin();
+      });
+      var links = rule && rule.source ? h('a', { href: rule.source, target: '_blank', rel: 'noopener', text: 'source' }) : '';
+      tb.appendChild(h('tr', null, h('td', null, h('strong', { text: g.label }), h('div', { class: 'muted small', text: g.models.length + ' model' + (g.models.length === 1 ? '' : 's') })),
+        h('td', null, o), h('td', null, pre), h('td', null, chip(st[0], st[1], why), h('div', { class: 'muted small', text: why.length > 110 ? why.slice(0, 107) + '...' : why }), links), h('td', null, ok)));
+    });
+    t.appendChild(tb); box.appendChild(t);
+    $('originExport').disabled = !ORULES.local.length;
+  }
+  $('osVer').addEventListener('input', function () { renderOutput(); renderOrigin(); });
+  $('originExport').addEventListener('click', function () {
+    if (ORULES.local.length) download('origin-rules.mine.json', JSON.stringify({ schema: 1, updated: new Date().toISOString().slice(0, 10), rules: ORULES.local }, null, 2) + '\n', 'application/json');
+  });
+  var _renderUsecases2 = renderUsecases;
+  renderUsecases = function () { _renderUsecases2.apply(this, arguments); renderOrigin(); };
+  window.__GP_RULES = ORULES;
+  setTimeout(function () { loadRules(false); }, 400);
+
+  $('copyBtn').addEventListener('click', function () {
+    var t = commandText(); if (!S.sel.size) return;
+    var done = function () { var b = $('copyBtn'); b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy commands'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); }); else { fallbackCopy(t); done(); }
+  });
+  function fallbackCopy(t) { var ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove(); }
+  function download(name, text, type) { var a = h('a', { href: URL.createObjectURL(new Blob([text], { type: type })), download: name }); document.body.appendChild(a); a.click(); a.remove(); }
+  $('dlSh').addEventListener('click', function () { if (S.sel.size) download('gnmi-get.sh', '#!/bin/sh\n# Generated by gNMI Path Finder. Replace <password> before running.\n' + commandText() + '\n', 'text/x-shellscript'); });
+  $('clearSel').addEventListener('click', function () { S.sel.clear(); renderOutput(); refreshViewerChecks(); });
+  $('saveTpl').addEventListener('click', function () {
+    var tpl = { app: 'gnmi-path-finder', version: 1, saved: new Date().toISOString(), vendor: S.caps ? GP.guessVendor(S.caps.models) : '',
+      gnmiVersion: S.caps ? S.caps.gnmiVersion : '', fork: S.fork,
+      releases: S.groups.map(function (g) { return { group: g.id, rel1: g.rel1, rel2: g.rel2 }; }),
+      connection: { port: +$('cPort').value || 50052, tls: $('cTls').value, encoding: $('cEnc').value, keys: $('cKeys').value, split: $('cSplit').value },
+      profiles: S.profiles,
+      paths: Array.from(S.sel.values()).map(function (it) { return { group: it.group, module: it.module, label: it.label, chain: it.chain, path: itemPath(it) }; }) };
+    download('gnmi-template.json', JSON.stringify(tpl, null, 2), 'application/json');
+  });
+  $('loadTpl').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    f.text().then(function (t) {
+      var j = JSON.parse(t); if (j.app !== 'gnmi-path-finder') throw new Error('Not a template from this tool.');
+      S.sel.clear();
+      (j.paths || []).forEach(function (p) { var id = p.group + '|' + p.module + '|' + p.chain.map(function (n) { return n.name; }).join('/'); S.sel.set(id, { id: id, group: p.group, module: p.module, label: p.label || '', chain: p.chain }); });
+      S.profiles = j.profiles || {};
+      if (j.connection) { $('cPort').value = j.connection.port; $('cTls').value = j.connection.tls; $('cEnc').value = j.connection.encoding; $('cKeys').value = j.connection.keys; $('cSplit').value = j.connection.split; $('caRow').style.display = $('cTls').value === 'tls-ca' ? '' : 'none'; }
+      renderOutput(); toast('Template loaded: ' + S.sel.size + ' paths. Paste the device Capabilities again if you want to browse models.', 'ok');
+    }).catch(function (er) { toast('Could not load the template: ' + er.message, 'bad'); });
+    e.target.value = '';
+  });
+
+  /* ---------------------------------------------------------------- shell: guided flow, step indicator, panel helpers */
+  var flow = { lastInput: 0, seen1: '', seen2: '' };
+  function wide() { return !!(window.matchMedia && window.matchMedia('(min-width:1100px)').matches); }
+  function setCollapsed(n, on) {
+    var card = $('s' + n); if (!card) return;
+    card.classList.toggle('collapsed', !!on);
+    var e = $('edit' + n), s = $('sumline' + n);
+    if (e) e.hidden = !on; if (s && n !== 3) s.hidden = !on;
+    if (e) { e.setAttribute('aria-controls', 'body' + n); e.setAttribute('aria-expanded', on ? 'false' : 'true'); }
+  }
+  function focusCommands() {
+    var p = $('s4'); if (!p) return;
+    if (wide()) { p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); p.scrollTop = 0; }
+    else if (p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function copyText(t, btn) {
+    var done = function () { if (!btn) return; var old = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = old; }, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); }); else { fallbackCopy(t); done(); }
+  }
+  function groupsSummary() {
+    var ready = S.groups.filter(function (g) { return g.status === 'ready'; }).length;
+    var parts = S.groups.filter(function (g) { return g.status === 'ready' && g.reg && (g.reg.depth >= 1 || g.reg.ref === 'tags'); }).map(function (g) {
+      return (g.src ? g.src.vendor : g.label) + ' ' + [g.rel1, g.rel2].filter(Boolean).join('/');
+    });
+    return ready + ' of ' + S.groups.length + ' group' + (S.groups.length === 1 ? '' : 's') + ' ready' + (parts.length ? ' · ' + parts.join(' · ') : '');
+  }
+  function syncFlow() {
+    var caps = S.caps, ready = S.groups.some(function (g) { return g.status === 'ready'; }), n = S.sel.size;
+    var key = caps ? caps.models.length + '|' + (caps.models[0] ? caps.models[0].name : '') + '|' + (caps.gnmiVersion || '') : '';
+    if (!caps) { flow.seen1 = ''; flow.seen2 = ''; setCollapsed(1, false); setCollapsed(2, false); }
+    else {
+      if (flow.seen1 !== key && Date.now() - flow.lastInput > 1500) { flow.seen1 = key; flow.seen2 = ''; setCollapsed(1, true); setCollapsed(2, false); }
+      var settled = S.groups.length > 0 && S.groups.every(function (g) { return g.status === 'ready' || g.status === 'nosource'; });
+      if (settled && flow.seen1 === key && flow.seen2 !== key) { flow.seen2 = key; setCollapsed(2, true); }
+    }
+    var l1 = $('sumline1'), l2 = $('sumline2'), l3 = $('sumline3');
+    if (caps) {
+      var vend = GP.guessVendor(caps.models);
+      l1.textContent = caps.models.length + ' models · ' + vend + (caps.gnmiVersion ? ' · gNMI ' + caps.gnmiVersion : '') + (caps.encodings.length ? ' · ' + caps.encodings.join(', ') : '');
+      l2.textContent = groupsSummary();
+    }
+    l3.textContent = n ? n + ' path' + (n === 1 ? '' : 's') + ' selected' : 'Nothing selected yet';
+    var done = [!!caps, ready, n > 0, n > 0], active = !done[0] ? 1 : !done[1] ? 2 : !done[2] ? 3 : 4;
+    for (var i = 1; i <= 4; i++) {
+      var st = $('st' + i), card = $('s' + i);
+      st.classList.toggle('done', done[i - 1]); st.classList.toggle('active', active === i);
+      if (active === i) st.setAttribute('aria-current', 'step'); else st.removeAttribute('aria-current');
+      card.classList.toggle('is-done', done[i - 1]);
+    }
+  }
+  $('caps').addEventListener('input', function () { flow.lastInput = Date.now(); });
+  [1, 2].forEach(function (n) {
+    $('edit' + n).addEventListener('click', function () { setCollapsed(n, false); if (n === 1) $('caps').focus(); $('s' + n).scrollIntoView && $('s' + n).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('st' + n).addEventListener('click', function () { setCollapsed(n, false); });
+  });
+  $('st4').addEventListener('click', function (e) { if (wide()) { e.preventDefault(); focusCommands(); } });
+  window.addEventListener('resize', setHdr);
+
+    /* ================= Coverage overview (reads S only, never fetches, safe to call often) ================= */
+  var COV_KINDS = [
+    { id: 'oper', label: 'Operational state (-oper)', re: /-oper(-v\d+)?$/, cls: 'k1' },
+    { id: 'cfg', label: 'Configuration (-cfg)', re: /-cfg(-|$)/, cls: 'k2' },
+    { id: 'rpc', label: 'RPC and actions (-rpc)', re: /-rpc$/, cls: 'k3' },
+    { id: 'events', label: 'Events (-events)', re: /-events(-|$)/, cls: 'k4' },
+    { id: 'openconfig', label: 'OpenConfig', re: /^openconfig-/, cls: 'k5' },
+    { id: 'ietf', label: 'IETF and IANA', re: /^(ietf-|iana-)/, cls: 'k6' },
+    { id: 'types', label: 'Types and common', re: /-(types|common|common-types|defs)(-|$)/, cls: 'k7' },
+    { id: 'devext', label: 'Deviations and extensions', re: /-(deviation|ext)$/, cls: 'k8' },
+    { id: 'other', label: 'Other', re: null, cls: 'k9' }
+  ];
+  var COV_DEVEXT = COV_KINDS[7];
+  function covKind(name) {
+    if (COV_DEVEXT.re.test(name)) return COV_DEVEXT;
+    for (var i = 0; i < COV_KINDS.length; i++) {
+      var k = COV_KINDS[i];
+      if (k === COV_DEVEXT || !k.re) continue;
+      if (k.re.test(name)) return k;
+    }
+    return COV_KINDS[COV_KINDS.length - 1];
+  }
+  function covBar(parts, label) {
+    var total = parts.reduce(function (a, p) { return a + p.n; }, 0) || 1;
+    var bar = h('div', { class: 'cov-bar', role: 'img', 'aria-label': label });
+    parts.forEach(function (p) { if (p.n > 0) bar.appendChild(h('i', { class: p.cls, style: 'width:' + (p.n * 100 / total).toFixed(2) + '%', title: p.title || '' })); });
+    return bar;
+  }
+  function covFlash(label) {
+    var cards = document.querySelectorAll('#usecases .uc'), hit = null, i;
+    for (i = 0; i < cards.length; i++) { var t = cards[i].querySelector('h4'); if (t && t.textContent === label) { hit = cards[i]; break; } }
+    var host = $('usecases');
+    if (!hit || !host) return;
+    if (hit.scrollIntoView) hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    hit.classList.remove('cov-flash'); void hit.offsetWidth; hit.classList.add('cov-flash');
+    setTimeout(function () { hit.classList.remove('cov-flash'); }, 1800);
+  }
+  function renderCoverage() {
+    var card = $('coverage'), body = $('covBody');
+    if (!card || !body) return;
+    body.textContent = '';
+    if (!S.caps) { card.hidden = true; return; }
+    card.hidden = false;
+    var models = S.caps.models, enc = S.caps.encodings || [];
+    var encUp = enc.map(function (e) { return String(e).toUpperCase(); });
+    var hasIetf = encUp.indexOf('JSON_IETF') >= 0, hasProto = encUp.indexOf('PROTO') >= 0;
+    var groupCount = S.groups.length || GP.groupModels(models).length;
+
+    /* (1) headline numbers */
+    var tiles = h('div', { class: 'cov-tiles' });
+    function tile(label, value, sub) { var t = h('div', { class: 'cov-tile' }, h('div', { class: 'lbl', text: label }), h('div', { class: 'val', text: String(value) })); if (sub && sub.length) { var s = h('div', { class: 'sub' }); sub.forEach(function (c) { s.appendChild(c); }); t.appendChild(s); } return t; }
+    tiles.appendChild(tile('Models', models.length));
+    tiles.appendChild(tile('Source groups', groupCount));
+    tiles.appendChild(tile('gNMI version', S.caps.gnmiVersion || 'not shown'));
+    var encChips = enc.length ? enc.map(function (e) { return chip(e, String(e).toUpperCase() === 'JSON_IETF' ? 'ok' : ''); }) : [chip('none listed', 'warn')];
+    tiles.appendChild(tile('Encodings', enc.length || 0, encChips));
+    tiles.appendChild(tile('JSON_IETF', hasIetf ? 'Listed' : 'Missing', [chip(hasIetf ? 'recommended for Get' : 'use json instead', hasIetf ? 'ok' : 'bad')]));
+    body.appendChild(tiles);
+
+    var cols = h('div', { class: 'cov-cols' }), left = h('div'), right = h('div');
+    cols.appendChild(left); cols.appendChild(right);
+
+    /* (2) models per kind */
+    var counts = {}, order = COV_KINDS.slice();
+    models.forEach(function (m) { var k = covKind(m.name); counts[k.id] = (counts[k.id] || 0) + 1; });
+    var present = order.filter(function (k) { return counts[k.id]; }).sort(function (a, b) { return counts[b.id] - counts[a.id]; });
+    var max = present.length ? counts[present[0].id] : 1;
+    var secKind = h('div', { class: 'cov-sec' }, h('h3', { text: 'Models by kind' }));
+    present.forEach(function (k) {
+      secKind.appendChild(h('div', { class: 'cov-row' }, h('span', { class: 'nm', text: k.label, title: k.label }),
+        covBar([{ n: counts[k.id], cls: k.cls }], k.label + ': ' + counts[k.id] + ' models'), h('span', { class: 'cnt', text: String(counts[k.id]) })));
+    });
+    left.appendChild(secKind);
+
+    /* (3) found in the selected release, per group */
+    var secGrp = h('div', { class: 'cov-sec' }, h('h3', { text: 'Found in the selected release' }));
+    var missingAll = [];
+    if (!S.groups.length) secGrp.appendChild(h('div', { class: 'muted small', text: 'Sources are being prepared...' }));
+    S.groups.forEach(function (g) {
+      var data = g.models.filter(function (m) { return !COV_DEVEXT.re.test(m.name); });
+      var local = data.filter(function (m) { return S.local.has(m.name); }).length;
+      var label = g.label + ' (' + data.length + ')';
+      if (g.status === 'ready' && g.index) {
+        var found = 0, missNames = [];
+        data.forEach(function (m) { if (g.index.map.has(m.name) || S.local.has(m.name)) found++; else missNames.push(m.name); });
+        missingAll.push({ g: g, names: missNames });
+        secGrp.appendChild(h('div', { class: 'cov-row' }, h('span', { class: 'nm', text: g.label, title: g.label }),
+          covBar([{ n: found, cls: 'found', title: found + ' found' }, { n: missNames.length, cls: 'missing', title: missNames.length + ' not found' }], g.label + ': ' + found + ' of ' + data.length + ' found'),
+          h('span', { class: 'cnt', text: found + '/' + data.length })));
+      } else if (g.status === 'nosource') {
+        secGrp.appendChild(h('div', { class: 'cov-row' }, h('span', { class: 'nm', text: g.label, title: g.label }),
+          covBar([{ n: local, cls: 'local', title: local + ' from local files' }, { n: data.length - local, cls: 'missing' }], g.label + ': local files only'),
+          h('span', { class: 'cnt', text: local + '/' + data.length })));
+      } else {
+        var txt = g.status === 'error' ? 'error' : 'reading...';
+        secGrp.appendChild(h('div', { class: 'cov-row' }, h('span', { class: 'nm', text: label, title: label }), h('span', { class: 'muted small', text: txt }), h('span', { class: 'cnt' })));
+      }
+    });
+    secGrp.appendChild(h('div', { class: 'muted small', style: 'margin-top:6px', text: 'Deviation and extension modules are not counted. Models listed by OpenConfig and IETF may still be read from their own repositories when needed.' }));
+    left.appendChild(secGrp);
+
+    /* (4) metric sets that this device can serve */
+    var sets = GP.usecasesFor(models);
+    var secSets = h('div', { class: 'cov-sec' }, h('h3', { text: 'Topics your models cover (' + sets.length + ')' }));
+    if (!sets.length) secSets.appendChild(h('div', { class: 'muted small', text: 'No common topic matches these model names. Use Find paths or open a model and browse it.' }));
+    var ul = h('ul', { class: 'cov-sets' });
+    sets.forEach(function (x) {
+      var btn = h('button', { class: 'btn small', type: 'button', text: 'Search', 'aria-label': 'Search paths for ' + x.uc.label });
+      btn.addEventListener('click', function () { if (window.__GP_SEARCH) window.__GP_SEARCH(TOPIC_Q[x.uc.id] || x.uc.label); });
+      ul.appendChild(h('li', null, h('span', { class: 'nm', text: x.uc.label, title: x.models.join(', ') }), chip(x.models.length + ' model' + (x.models.length > 1 ? 's' : '')), btn));
+    });
+    secSets.appendChild(ul);
+    right.appendChild(secSets);
+
+    /* (5) likely partial support (deviation modules) */
+    var devs = models.filter(function (m) { return /-deviation$/.test(m.name); });
+    if (devs.length) {
+      var areas = [], others = [];
+      devs.forEach(function (m) {
+        var a = (m.name.match(/openconfig-(.+?)-deviation$/) || [])[1];
+        if (a) { if (areas.indexOf(a) < 0) areas.push(a); } else others.push(m.name);
+      });
+      areas.sort();
+      var secDev = h('div', { class: 'cov-sec' }, h('h3', { text: 'Likely partial support' }));
+      secDev.appendChild(h('div', { class: 'notice warn', text: devs.length + ' deviation module' + (devs.length > 1 ? 's were' : ' was') + ' found. They describe where this device differs from the standard models, so the matching OpenConfig paths are probably only partly supported here; native -oper models are safer.' }));
+      if (areas.length) {
+        secDev.appendChild(h('div', { class: 'muted small', style: 'margin-top:8px', text: 'OpenConfig areas covered by deviations:' }));
+        var wrap = h('div', { class: 'cov-areas' });
+        areas.forEach(function (a) { wrap.appendChild(chip(a, 'warn')); });
+        secDev.appendChild(wrap);
+      }
+      if (others.length) secDev.appendChild(h('div', { class: 'muted small', style: 'margin-top:8px', text: 'Other deviation modules: ' + others.slice(0, 5).join(', ') + (others.length > 5 ? ', ...' : '') }));
+      right.appendChild(secDev);
+    }
+
+    /* (6) plain-language warnings */
+    var warns = [];
+    if (!enc.length) warns.push(['warn', 'No supported encodings were found in the output, so the encoding cannot be checked.']);
+    else if (!hasIetf) warns.push(['warn', 'This device does not list JSON_IETF. Set the encoding to json in step 4.']);
+    if (hasProto) warns.push(['', 'PROTO is listed. Cisco IOS XE 17.15 accepts it for Subscribe only, so use json_ietf for Get commands.']);
+    missingAll.forEach(function (x) {
+      if (!x.names.length) return;
+      warns.push(['warn', x.names.length + ' model' + (x.names.length > 1 ? 's' : '') + ' from ' + x.g.label + ' ' + (x.names.length > 1 ? 'are' : 'is') + ' not in the selected release (' + x.names.slice(0, 4).join(', ') + (x.names.length > 4 ? ', ...' : '') + '). Try another release or Auto-detect.']);
+    });
+    var secWarn = h('div', { class: 'cov-sec' }, h('h3', { text: 'Things to know' }));
+    if (!warns.length) secWarn.appendChild(h('div', { class: 'notice ok', text: 'No problems found so far.' }));
+    warns.forEach(function (w) { secWarn.appendChild(h('div', { class: 'notice' + (w[0] ? ' ' + w[0] : ''), style: 'margin-top:6px', text: w[1] })); });
+    right.appendChild(secWarn);
+
+    body.appendChild(cols);
+  }
+  /* renderGroups returns early when there are no groups (input cleared), before the page's own hook line runs;
+     wrapping it here makes sure the card also hides then. Rendering twice per call is harmless (idempotent, a few ms). */
+  (function () {
+    var orig = renderGroups;
+    renderGroups = function () { orig.apply(this, arguments); renderCoverage(); };
+  })();
+  window.__COV = { render: function () { renderCoverage(); } };
+
+
+    /* ---------------------------------------------------------------- saved settings (this browser only; never the password or the GitHub token) */
+  (function () {
+    var KEY = 'gpf.v1';
+    var FIELDS = ['cAddr', 'cPort', 'cUser', 'cTls', 'cCa', 'cSplit', 'cEnc', 'cKeys', 'cHide', 'ucOc', 'modFilter', 'pathQ', 'pathGrp', 'osVer'];
+    var ready = false, timer = null;
+    function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function save() {
+      if (!ready) return;
+      try {
+        var d = { v: 1, fields: {}, rel: {} };
+        d.theme = document.documentElement.getAttribute('data-theme') || '';
+        FIELDS.forEach(function (id) { var el = $(id); if (el) d.fields[id] = el.type === 'checkbox' ? el.checked : el.value; });
+        d.fork = { repo: S.fork.repo, ref: S.fork.ref };
+        d.profiles = S.profiles || {};
+        d.caps = $('caps').value;
+        S.groups.forEach(function (g) { d.rel[g.id] = { rel1: g.rel1, rel2: g.rel2 }; });
+        Object.keys(S.savedRel || {}).forEach(function (k) { if (!d.rel[k]) d.rel[k] = S.savedRel[k]; });
+        d.sel = Array.from(S.sel.values());
+        localStorage.setItem(KEY, JSON.stringify(d));
+      } catch (e) { /* storage unavailable or full: the page keeps working without saving */ }
+    }
+    function later() { clearTimeout(timer); timer = setTimeout(save, 300); }
+
+    /* restore before anything is drawn */
+    var d = read();
+    try {
+      if (d.fork && /^[\w.-]+\/[\w.-]+$/.test(d.fork.repo || '')) S.fork = { repo: d.fork.repo, ref: d.fork.ref || 'main' };
+      if (d.profiles && typeof d.profiles === 'object') S.profiles = d.profiles;
+      S.savedRel = d.rel && typeof d.rel === 'object' ? d.rel : {};
+      Object.keys(d.fields || {}).forEach(function (id) {
+        var el = $(id), v = d.fields[id]; if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!v;
+        else if (el.tagName === 'SELECT') { if (Array.prototype.some.call(el.options, function (o) { return o.value === v; })) el.value = v; }
+        else el.value = v;
+      });
+      if ($('caRow')) $('caRow').style.display = $('cTls').value === 'tls-ca' ? '' : 'none';
+      if (Array.isArray(d.sel)) d.sel.forEach(function (it) {
+        if (it && it.id && it.group && it.module && Array.isArray(it.chain) && it.chain.length) S.sel.set(it.id, { id: it.id, group: it.group, module: it.module, label: it.label || '', chain: it.chain });
+      });
+      if (typeof d.caps === 'string' && d.caps.trim()) { $('caps').value = d.caps; onCaps(); }
+    } catch (e) { /* ignore a damaged saved state */ }
+    ready = true;
+
+    /* save after any change */
+    ['input', 'change', 'click', 'submit'].forEach(function (ev) { document.addEventListener(ev, later, true); });
+    try { new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) { /* ignore */ }
+    window.addEventListener('pagehide', save);
+    window.addEventListener('beforeunload', save);
+    var rs = $('clrSaved');
+    if (rs) rs.addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } ready = false; location.reload(); });
+    window.__GP_SAVE = save;
+  })();
+
+  drawHeader(); renderOutput(); syncFlow();
+  window.__GP_UI = { S: S };
+})();
+</script>
+</body>
+</html>

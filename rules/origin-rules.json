@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "updated": "2026-12-02",
+  "about": "Which gNMI origin and module-name prefix to use for a path. One rule per device vendor + model group (+ optional OS release prefix). status: tested = worked on a real device; documented = the vendor guide states the origin; example-only = the guide shows it in an example but does not state a rule; unverified = a guess. Combinations with no rule fall back to the page's built-in guess and are shown as 'not researched'. See docs/research-notes.md for what was checked and not found.",
+  "rules": [
+    {
+      "vendor": "Cisco IOS XE",
+      "group": "cisco-xe",
+      "osMatch": "",
+      "origin": "rfc7951",
+      "prefix": "first",
+      "status": "tested",
+      "evidence": "Cisco-IOS-XE-process-cpu-oper returned data with origin rfc7951 and the module name on the first element. The Cisco guide does not state this; it was found by testing.",
+      "device": "Catalyst 9300-24T, IOS XE 17.15.04",
+      "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html",
+      "checked": "2026-12-02"
+    },
+    {
+      "vendor": "Cisco IOS XE",
+      "group": "openconfig",
+      "osMatch": "",
+      "origin": "",
+      "prefix": "none",
+      "status": "documented",
+      "evidence": "Section 'gNMI Namespace': a blank origin behaves like openconfig and the path carries no module name.",
+      "device": "",
+      "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html",
+      "checked": "2026-12-02"
+    },
+    {
+      "vendor": "Arista",
+      "group": "arista",
+      "osMatch": "",
+      "origin": "eos_native",
+      "prefix": "none",
+      "status": "documented",
+      "evidence": "Arista OpenMgmt: requests with origin eos_native are processed as native path requests. Example: eos_native:/Kernel/proc/cpu/utilization/total. Native paths are Sysdb/Smash style, with no YANG module prefix. Needs the OCTA eos-native provider under management api gnmi.",
+      "device": "",
+      "source": "https://aristanetworks.github.io/openmgmt/configuration/openconfig",
+      "checked": "2026-12-02"
+    },
+    {
+      "vendor": "Arista",
+      "group": "openconfig",
+      "osMatch": "",
+      "origin": "",
+      "prefix": "none",
+      "status": "documented",
+      "evidence": "Arista OpenMgmt: requests without the eos_native origin are treated as OpenConfig. The example path interfaces/interface[name=Ethernet1]/state/admin-status has no origin and no module prefix.",
+      "device": "",
+      "source": "https://aristanetworks.github.io/openmgmt/examples/gnmi-clients/gnmic",
+      "checked": "2026-12-02"
+    },
+    {
+      "vendor": "Juniper",
+      "group": "openconfig",
+      "osMatch": "",
+      "origin": "openconfig",
+      "prefix": "none",
+      "status": "documented",
+      "evidence": "Junos telemetry guide: when the origin is unspecified it defaults to openconfig, and setting it explicitly is recommended. Example paths such as /interfaces/interface[name='lo0']/state have no module prefix.",
+      "device": "",
+      "source": "https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html",
+      "checked": "2026-12-02"
+    },
+    {
+      "vendor": "Nokia SR Linux",
+      "group": "nokia-srl",
+      "osMatch": "",
+      "origin": "",
+      "prefix": "none",
+      "status": "example-only",
+      "evidence": "SR Linux gNMI guide: the origin defaults to native. The guide does not state whether the first path element needs the srl_nokia-... module name; a response example shows module-prefixed names.",
+      "device": "",
+      "source": "https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html",
+      "checked": "2026-12-02"
+    },
+    {
+      "vendor": "Nokia SR Linux",
+      "group": "openconfig",
+      "osMatch": "",
+      "origin": "openconfig",
+      "prefix": "none",
+      "status": "example-only",
+      "evidence": "SR Linux gNMI guide: clients can specify an origin such as openconfig in the path prefix. The guide does not describe a module-name rule for OpenConfig paths.",
+      "device": "",
+      "source": "https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html",
+      "checked": "2026-12-02"
+    }
+  ]
+}
