@@ -17,6 +17,34 @@ A rule in `rules/origin-rules.json` exists only where the docs state something o
 | Dell Enterprise SONiC | uses a prefix target (`OC-YANG`) rather than an origin | module-prefixed in examples | example only (community docs) | [sonic-telemetry](https://github.com/sonic-net/sonic-telemetry/blob/master/doc/gNMI_usage_examples.md) |
 | Huawei VRP | no gNMI page found | - | not stated | - |
 
+## Getting the Capabilities output
+
+Run this from a Linux server that can reach the device, then paste the whole output into the path finder. Replace the address, port and username; type the password at run time, do not save it in a file or script.
+
+```
+gnmic -a <device-ip>:<port> -u <username> -p '<password>' --insecure capabilities
+```
+
+JSON output, which the page also accepts:
+
+```
+gnmic -a <device-ip>:<port> -u <username> -p '<password>' --insecure -f json capabilities
+```
+
+If the device uses TLS, replace `--insecure` with `--skip-verify` (or `--tls-ca ca.pem` to verify the certificate).
+
+| Part | Meaning |
+|---|---|
+| `-a` | Device address and gNMI port |
+| `-u` / `-p` | Username and password |
+| `--insecure` | Plain text, no TLS |
+| `--skip-verify` | TLS without checking the certificate |
+| `-f json` | Print JSON instead of text |
+
+Ports: on the Catalyst 9300 (IOS XE 17.15.04) gnmic worked on 50052 without TLS and on 9339 with TLS. Ports for other vendors were not checked; use the port configured for gNMI on the device.
+
+The output lists every supported YANG model with its organization and version, the supported encodings, and the gNMI version. It does not list the software release or the accepted origins, so type the release into the page and use the Origin and module name section for the origin.
+
 ## Open items
 - Cisco IOS XR: add a mode where the origin is the module name of each path.
 - Cisco NX-OS: confirm by test which origin Get uses for native (device) paths.
