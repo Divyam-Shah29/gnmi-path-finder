@@ -365,7 +365,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
     </div>
   </section>
 
-    <section class="card" id="sOrigin" hidden aria-labelledby="originTitle">
+    <section class="card" id="sOrigin" hidden style="display:none" aria-labelledby="originTitle">
     <h2 id="originTitle">Origin and module name for this device</h2>
     <div class="body">
       <div id="originBanner"></div>
@@ -2239,7 +2239,7 @@ main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
         'no saved result or documented rule for this vendor yet. Suggested to try, in this order: ' + candidates(g).map(function (x) { return x === '' ? 'no origin' : x; }).join(', ') + '. Select a path from this group, test it on the device, then confirm below.'));
     });
     var main = needs.filter(function (x) { return x.p.origin; })[0];
-    var cs = $('capsSummary'); if (main && cs) cs.appendChild(h('span', { class: 'chip acc', id: 'originChip', text: 'Needs origin ' + main.p.origin, title: 'See "Origin and module name" below' }));
+    var cs = $('capsSummary'); if (main && cs) cs.appendChild(h('span', { class: 'chip acc', id: 'originChip', text: 'Needs origin ' + main.p.origin, title: 'Paths for this device are written with this origin automatically' }));
 
     var box = $('originRows'); box.textContent = '';
     var t = h('table'), tb = h('tbody');
