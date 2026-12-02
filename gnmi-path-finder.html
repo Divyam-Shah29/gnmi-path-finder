@@ -310,7 +310,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
 .selgrp summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .selgrp summary .btn{margin-left:auto}
 .selgrp table{margin-top:6px}
-.originrows table{width:100%}.originrows td{vertical-align:top;padding:6px 8px}.originrows .chip{white-space:nowrap}
+.originrows table{width:100%}.originrows td{vertical-align:top;padding:6px 8px}.originrows .chip{white-space:nowrap}#originBanner .notice{margin:4px 0}
 </style>
 </head>
 <body>
@@ -348,14 +348,6 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
         <span id="capsSummary" class="row"></span>
       </div>
       <div id="capsNote"></div>
-      <div id="originCard" hidden style="margin-top:12px">
-        <h3 style="margin:0 0 4px;font-size:14px">Origin and module name for each model group</h3>
-        <p class="muted small" style="margin:0 0 8px">Some devices need an origin such as <span class="mono">rfc7951</span> in front of a path, and the module name on its first element. This table shows what the shared rules say for your device. Your choices are used in Pick metrics and paths automatically. Click <em>Worked on my device</em> once a path returns data and it is remembered next time.</p>
-        <div class="row small" style="gap:10px;margin-bottom:6px"><label class="muted">Device software version <input type="text" id="osVer" placeholder="for example 17.15.04" autocomplete="off" style="width:150px"></label><span class="muted" id="rulesInfo"></span></div>
-        <datalist id="originList"><option value=""></option><option value="openconfig"></option><option value="rfc7951"></option><option value="legacy"></option></datalist>
-        <div id="originRows" class="originrows"></div>
-        <div class="row small" style="margin-top:6px"><button class="btn small" id="originExport" type="button" disabled>Export rules I confirmed</button><span class="muted">Send the file to have it added to the shared rules, so nobody has to find it again.</span></div>
-      </div>
     </div>
   </section>
 
@@ -369,6 +361,20 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
         <input type="file" id="localFiles" accept=".yang" multiple>
         <span class="chip" id="localCount">0 files loaded</span>
       </details>
+    </div>
+  </section>
+
+    <section class="card" id="sOrigin" hidden aria-labelledby="originTitle">
+    <h2 id="originTitle">Origin and module name for this device</h2>
+    <div class="body">
+      <div id="originBanner"></div>
+      <p class="muted small" style="margin:6px 0 8px">Some devices need an origin such as <span class="mono">rfc7951</span> in front of a path, and the module name on its first element. The table is filled from saved results of devices tested before, then from vendor documentation. Test one path on your device and confirm it: the result is saved to the repo, so the next device with the same models gets it straight away.</p>
+      <div class="row small" style="gap:10px;margin-bottom:6px;flex-wrap:wrap"><label class="muted">Device model <input type="text" id="platform" placeholder="for example Catalyst 9300-24T" autocomplete="off" style="width:200px"></label><label class="muted">Software version <input type="text" id="osVer" placeholder="for example 17.15.04" autocomplete="off" style="width:150px"></label></div>
+      <div class="muted small" id="rulesInfo" style="margin-bottom:6px"></div>
+      <datalist id="originList"><option value=""></option><option value="openconfig"></option><option value="rfc7951"></option><option value="legacy"></option></datalist>
+      <div id="originRows" class="originrows"></div>
+      <div class="row small" style="margin-top:8px;gap:10px"><button class="btn small" id="originExport" type="button" disabled>Download results</button><span class="muted" id="originMsg" role="status"></span></div>
+      <p class="muted small" style="margin:6px 0 0">Saving to the repo needs a GitHub token with write access in Settings. It is kept only until you close the page. Without one, results stay in this browser and you can download them.</p>
     </div>
   </section>
 
@@ -443,7 +449,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     <h3 style="margin:0">Settings</h3>
     <label class="f">Your fork (owner/repo)<input type="text" id="fRepo" value="Divyam-Shah29/yang"></label>
     <label class="f">Branch<input type="text" id="fRef" value="main"></label>
-    <label class="f">GitHub token (optional, kept only until you close this page)<input type="password" id="fTok" autocomplete="off" placeholder="Raises the API limit from 60 to 5000 per hour"></label>
+    <label class="f">GitHub token (optional; needs write access to save results; kept only until you close this page)<input type="password" id="fTok" autocomplete="off" placeholder="Raises the API limit from 60 to 5000 per hour"></label>
     <p class="muted small" style="margin:0">Without a token GitHub allows 60 API requests per hour. A normal session needs about 3 to 6, and results are cached in this browser.</p>
     <div class="row"><button class="btn" type="button" id="clrCache">Clear cached files</button><button class="btn" type="button" id="clrSaved" title="Forget the theme, connection fields, pasted capabilities and selected paths saved in this browser">Reset saved settings</button><span class="spacer"></span><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="dlgOk">Save</button></div>
   </form>
@@ -2025,7 +2031,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
       det.addEventListener('toggle', function () { S.selOpen[mod] = det.open; });
       var rmAll = h('button', { class: 'btn small', type: 'button', text: 'Remove all', 'aria-label': 'Remove all selected paths of ' + mod });
       rmAll.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); list.forEach(function (it) { S.sel.delete(it.id); }); renderOutput(); if (S.active) refreshViewerChecks(); });
-      det.appendChild(h('summary', null, h('span', { class: 'mono', text: mod }), ' ', chip(list.length + ' path' + (list.length > 1 ? 's' : '')), rmAll));
+      det.appendChild(h('summary', null, h('span', { class: 'mono', text: mod }), ' ', chip(list.length + ' path' + (list.length > 1 ? 's' : '')), ' ', chip(originLabel(list[0].group), 'acc', 'Set in Origin and module name'), rmAll));
       var t = h('table'), b = h('tbody');
       list.forEach(function (it) {
         var rm = h('button', { class: 'btn small', type: 'button', text: 'Remove', 'aria-label': 'Remove ' + it.chain[it.chain.length - 1].name, onclick: function () { S.sel.delete(it.id); renderOutput(); if (S.active) refreshViewerChecks(); } });
@@ -2057,60 +2063,190 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     box.appendChild(h('p', { class: 'muted small', text: 'Only Cisco IOS XE and OpenConfig rules were confirmed on a real device. For other vendors, test one path and adjust here.' }));
   }
 
-  /* ---------------------------------------------------------------- origin rules: looked up once, remembered */
-  var RULES_URL = 'https://raw.githubusercontent.com/Divyam-Shah29/gnmi-path-finder/main/rules/origin-rules.json';
-  var RULES_KEY = 'gpf.rules.v1', LOCAL_KEY = 'gpf.localrules.v1', RULES_TTL = 6 * 3600 * 1000;
-  var ORULES = { rules: {"schema":1,"updated":"2026-12-02","about":"Which gNMI origin and module-name prefix to use for a path. One rule per device vendor + model group (+ optional OS release prefix). status: tested = worked on a real device; documented = the vendor guide states the origin; example-only = the guide shows it in an example but does not state a rule; unverified = a guess. Combinations with no rule fall back to the page's built-in guess and are shown as 'not researched'. See docs/research-notes.md for what was checked and not found.","rules":[{"vendor":"Cisco IOS XE","group":"cisco-xe","osMatch":"","origin":"rfc7951","prefix":"first","status":"tested","evidence":"Cisco-IOS-XE-process-cpu-oper returned data with origin rfc7951 and the module name on the first element. The Cisco guide does not state this; it was found by testing.","device":"Catalyst 9300-24T, IOS XE 17.15.04","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Cisco IOS XE","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Section 'gNMI Namespace': a blank origin behaves like openconfig and the path carries no module name.","device":"","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Arista","group":"arista","osMatch":"","origin":"eos_native","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests with origin eos_native are processed as native path requests. Example: eos_native:/Kernel/proc/cpu/utilization/total. Native paths are Sysdb/Smash style, with no YANG module prefix. Needs the OCTA eos-native provider under management api gnmi.","device":"","source":"https://aristanetworks.github.io/openmgmt/configuration/openconfig","checked":"2026-12-02"},{"vendor":"Arista","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests without the eos_native origin are treated as OpenConfig. The example path interfaces/interface[name=Ethernet1]/state/admin-status has no origin and no module prefix.","device":"","source":"https://aristanetworks.github.io/openmgmt/examples/gnmi-clients/gnmic","checked":"2026-12-02"},{"vendor":"Juniper","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"documented","evidence":"Junos telemetry guide: when the origin is unspecified it defaults to openconfig, and setting it explicitly is recommended. Example paths such as /interfaces/interface[name='lo0']/state have no module prefix.","device":"","source":"https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"nokia-srl","osMatch":"","origin":"","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: the origin defaults to native. The guide does not state whether the first path element needs the srl_nokia-... module name; a response example shows module-prefixed names.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: clients can specify an origin such as openconfig in the path prefix. The guide does not describe a module-name rule for OpenConfig paths.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"}]}, from: 'built-in copy', updated: '', local: [], busy: false, err: '' };
-  ORULES.updated = ORULES.rules.updated; ORULES.rules = ORULES.rules.rules;
-  var ORIGINS = ['', 'openconfig', 'rfc7951', 'legacy'];
+  /* ---------------------------------------------------------------- origin rules and saved device results */
+  var RAW = 'https://raw.githubusercontent.com/Divyam-Shah29/gnmi-path-finder/main/rules/';
+  var RES_REPO = 'Divyam-Shah29/gnmi-path-finder', RES_PATH = 'rules/origin-results.csv';
+  var RULES_KEY = 'gpf.rules.v1', RESULTS_KEY = 'gpf.results.v1', LOCAL_KEY = 'gpf.localresults.v1', CACHE_TTL = 6 * 3600 * 1000;
+  var COLS = ['vendor', 'platform', 'os_version', 'group', 'origin', 'module_prefix', 'result', 'tested_path', 'encoding', 'gnmi_version', 'fingerprint', 'error_text', 'source_doc', 'tested_on', 'notes'];
+  var ORULES = { rules: {"schema":1,"updated":"2026-12-02","about":"Which gNMI origin and module-name prefix to use for a path. One rule per device vendor + model group (+ optional OS release prefix). status: tested = worked on a real device; documented = the vendor guide states the origin; example-only = the guide shows it in an example but does not state a rule; unverified = a guess. Combinations with no rule fall back to the page's built-in guess and are shown as 'not researched'. See docs/research-notes.md for what was checked and not found.","rules":[{"vendor":"Cisco IOS XE","group":"cisco-xe","osMatch":"","origin":"rfc7951","prefix":"first","status":"tested","evidence":"Cisco-IOS-XE-process-cpu-oper returned data with origin rfc7951 and the module name on the first element. The Cisco guide does not state this; it was found by testing.","device":"Catalyst 9300-24T, IOS XE 17.15.04","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Cisco IOS XE","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Section 'gNMI Namespace': a blank origin behaves like openconfig and the path carries no module name.","device":"","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Arista","group":"arista","osMatch":"","origin":"eos_native","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests with origin eos_native are processed as native path requests. Example: eos_native:/Kernel/proc/cpu/utilization/total. Native paths are Sysdb/Smash style, with no YANG module prefix. Needs the OCTA eos-native provider under management api gnmi.","device":"","source":"https://aristanetworks.github.io/openmgmt/configuration/openconfig","checked":"2026-12-02"},{"vendor":"Arista","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests without the eos_native origin are treated as OpenConfig. The example path interfaces/interface[name=Ethernet1]/state/admin-status has no origin and no module prefix.","device":"","source":"https://aristanetworks.github.io/openmgmt/examples/gnmi-clients/gnmic","checked":"2026-12-02"},{"vendor":"Juniper","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"documented","evidence":"Junos telemetry guide: when the origin is unspecified it defaults to openconfig, and setting it explicitly is recommended. Example paths such as /interfaces/interface[name='lo0']/state have no module prefix.","device":"","source":"https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"nokia-srl","osMatch":"","origin":"","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: the origin defaults to native. The guide does not state whether the first path element needs the srl_nokia-... module name; a response example shows module-prefixed names.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: clients can specify an origin such as openconfig in the path prefix. The guide does not describe a module-name rule for OpenConfig paths.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"}],"hints":[{"group":"cisco-xr","text":"IOS XR documents the native module name as the gNMI origin (example origin Cisco-IOS-XR-pfi-im-cmd-oper with plain path elements). This page cannot build that form yet, so test it by hand.","source":"https://www.cisco.com/c/en/us/td/docs/iosxr/ncs5500/programmability/24xx/configuration/guide/b-programmability-cg-ncs5500-24xx/use-grpc-protocol-to-define-network-operations-with-data-models.html"},{"group":"cisco-nx","text":"NX-OS lists the origins DME, DEVICE and OPENCONFIG for Subscribe and says origin is optional. A rule for Get on native paths was not found; try a blank origin first, then DEVICE. OpenConfig and device paths cannot be mixed in one request.","source":"https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/104x/programmability/cisco-nexus-9000-series-nx-os-programmability-guide-104x/m-gnmi.html"},{"group":"juniper","text":"Junos defaults to the openconfig origin and recommends setting it explicitly. The origin for native Junos paths is not stated in the pages that were read; genstate paths use the genstate origin.","source":"https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html"},{"group":"nokia-sros","text":"The SR OS gRPC guide does not describe an origin; its examples use paths without a module name. Test with a blank origin.","source":"https://documentation.nokia.com/sr/25-7/7x50-shared/system-management/grpc.html"},{"group":"nvidia","text":"The Cumulus Linux gNMI page shows no origin flag and paths without a module name. NVOS was not covered.","source":"https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/gNMI-Streaming"},{"group":"huawei","text":"No Huawei gNMI page was found that states an origin. Test a blank origin, then the module name as prefix.","source":""}]}, hints: [], from: 'built-in copy', updated: '', rows: [], rowsFrom: 'built-in copy', local: [], busy: false, err: '', saveMsg: '' };
+  ORULES.updated = ORULES.rules.updated; ORULES.hints = ORULES.rules.hints || []; ORULES.rules = ORULES.rules.rules;
   var STATUS = { tested: ['tested on a device', 'ok'], documented: ['documented', 'ok'], 'example-only': ['example only', 'warn'], unverified: ['unverified', 'warn'] };
 
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
-  function validRules(d) {
-    return d && Array.isArray(d.rules) && d.rules.every(function (r) { return r && typeof r.group === 'string' && typeof r.origin === 'string' && ['first', 'change', 'none'].indexOf(r.prefix) >= 0; });
-  }
-  ORULES.local = (lsGet(LOCAL_KEY) || []).filter(function (r) { return r && typeof r.group === 'string'; });
-  (function () { var c = lsGet(RULES_KEY); if (c && c.data && validRules(c.data)) { ORULES.rules = c.data.rules; ORULES.updated = c.data.updated || ''; ORULES.from = 'saved copy from GitHub'; ORULES.fetched = c.t; } })();
 
+  /* ---- CSV (the saved results file) */
+  function parseCsv(text) {
+    var rows = [], row = [], f = '', q = false, i = 0, c;
+    text = String(text || '').replace(/^﻿/, '');
+    for (; i < text.length; i++) {
+      c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = []; }
+      else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    if (!rows.length) return [];
+    var head = rows[0].map(function (x) { return x.trim(); });
+    return rows.slice(1).map(function (r) { var o = {}; head.forEach(function (k, j) { o[k] = (r[j] || '').trim(); }); return o; });
+  }
+  function csvCell(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function csvLine(o) { return COLS.map(function (k) { return csvCell(o[k]); }).join(','); }
+  function validRow(r) { return r && r.group && typeof r.origin === 'string' && ['first', 'change', 'none'].indexOf(r.module_prefix) >= 0 && (r.result === 'worked' || r.result === 'failed'); }
+  ORULES.rows = parseCsv("vendor,platform,os_version,group,origin,module_prefix,result,tested_path,encoding,gnmi_version,fingerprint,error_text,source_doc,tested_on,notes\nCisco IOS XE,Catalyst 9300-24T,17.15.04,cisco-xe,rfc7951,first,worked,rfc7951:/Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization,JSON_IETF,0.7.0,,,https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html,,Found by testing; the Cisco guide does not state that native paths need rfc7951.\n").filter(validRow);
+  ORULES.local = (lsGet(LOCAL_KEY) || []).filter(validRow);
+  function validRules(d) { return d && Array.isArray(d.rules) && d.rules.every(function (r) { return r && typeof r.group === 'string' && typeof r.origin === 'string' && ['first', 'change', 'none'].indexOf(r.prefix) >= 0; }); }
+  (function () {
+    var c = lsGet(RULES_KEY); if (c && c.data && validRules(c.data)) { ORULES.rules = c.data.rules; ORULES.hints = c.data.hints || []; ORULES.updated = c.data.updated || ''; ORULES.from = 'saved copy from GitHub'; }
+    var r = lsGet(RESULTS_KEY); if (r && typeof r.text === 'string') { ORULES.rows = parseCsv(r.text).filter(validRow); ORULES.rowsFrom = 'saved copy from GitHub'; }
+  })();
+
+  function timed(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timed out')); }, ms || 6000); })]); }
   function loadRules(force) {
-    var c = lsGet(RULES_KEY);
-    if (!force && c && c.t && Date.now() - c.t < RULES_TTL) return Promise.resolve();
+    var c = lsGet(RULES_KEY), r = lsGet(RESULTS_KEY), fresh = c && c.t && r && r.t && Date.now() - c.t < CACHE_TTL && Date.now() - r.t < CACHE_TTL;
+    if (!force && fresh) return Promise.resolve();
     ORULES.busy = true; ORULES.err = ''; renderOrigin();
-    var req = Promise.race([fetch(RULES_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timed out')); }, 6000); })]);
-    return req.then(function (d) {
+    var p1 = timed(fetch(RAW + 'origin-rules.json', { cache: 'no-cache' }).then(function (x) { if (!x.ok) throw new Error('rules file HTTP ' + x.status); return x.json(); })).then(function (d) {
       if (!validRules(d)) throw new Error('the rules file has an unexpected format');
-      ORULES.rules = d.rules; ORULES.updated = d.updated || ''; ORULES.from = 'GitHub'; ORULES.fetched = Date.now();
-      lsSet(RULES_KEY, { t: Date.now(), data: d });
-    }).catch(function (e) { ORULES.err = 'Could not refresh the rules (' + e.message + '). Using the ' + ORULES.from + '.'; }).then(function () { ORULES.busy = false; renderOutput(); renderOrigin(); });
+      ORULES.rules = d.rules; ORULES.hints = d.hints || []; ORULES.updated = d.updated || ''; ORULES.from = 'GitHub'; lsSet(RULES_KEY, { t: Date.now(), data: d });
+    });
+    var p2 = timed(fetch(RAW + 'origin-results.csv', { cache: 'no-cache' }).then(function (x) { if (!x.ok) throw new Error('results file HTTP ' + x.status); return x.text(); })).then(function (t) {
+      var hd = String(t).split(/\r?\n/)[0];
+      if (!/\bvendor\b/.test(hd) || !/\bgroup\b/.test(hd) || !/\borigin\b/.test(hd)) throw new Error('the results file has an unexpected format');
+      var rows = parseCsv(t);
+      ORULES.rows = rows.filter(validRow); ORULES.rowsFrom = 'GitHub'; lsSet(RESULTS_KEY, { t: Date.now(), text: t });
+    });
+    return Promise.all([p1.catch(function (e) { return e; }), p2.catch(function (e) { return e; })]).then(function (res) {
+      var bad = res.filter(function (x) { return x instanceof Error; });
+      if (bad.length) ORULES.err = 'Could not refresh from GitHub (' + bad[0].message + '). Using the ' + ORULES.from + '.';
+      ORULES.busy = false; renderOutput(); renderOrigin();
+    });
   }
 
+  /* ---- who is this device */
   function deviceVendor() { return S.caps ? GP.guessVendor(S.caps.models) : ''; }
   function osVersion() { return ($('osVer').value || '').trim(); }
-  /* best rule for a group: your own confirmed rules first, then the shared ones; a rule with an OS prefix needs a matching version */
+  function platformName() { return ($('platform').value || '').trim(); }
+  function fingerprint() {
+    if (!S.caps) return '';
+    var s = S.caps.models.map(function (m) { return m.name + '@' + (m.version || ''); }).sort().join('|'), h32 = 2166136261, i;
+    for (i = 0; i < s.length; i++) { h32 ^= s.charCodeAt(i); h32 = Math.imul(h32, 16777619) >>> 0; }
+    return ('00000000' + h32.toString(16)).slice(-8);
+  }
+  function osClose(a, b) { return !!a && !!b && (a.indexOf(b) === 0 || b.indexOf(a) === 0); }
+
+  /* ---- the best answer for one model group: your results, saved results, documented rules */
   function originRuleFor(gid) {
-    var v = deviceVendor(), os = osVersion(), best = null, bs = -1;
-    ORULES.local.concat(ORULES.rules).forEach(function (r, i) {
+    var v = deviceVendor(), os = osVersion(), fp = fingerprint(), best = null, bs = -1;
+    ORULES.local.concat(ORULES.rows).forEach(function (r, i) {
+      if (r.result !== 'worked' || r.group !== gid || r.vendor !== v) return;
+      if (r.os_version && os && !osClose(r.os_version, os)) return;
+      var s = 200 + (fp && r.fingerprint === fp ? 100 : 0) + (i < ORULES.local.length ? 20 : 0) + (r.os_version && os ? (r.os_version === os ? 10 : 5) : 0);
+      if (s > bs) { bs = s; best = { origin: r.origin, prefix: r.module_prefix, status: 'tested', evidence: 'Worked' + (r.platform ? ' on ' + r.platform : '') + (r.os_version ? ' ' + r.os_version : '') + (r.tested_path ? ' with ' + r.tested_path : '') + (r.notes ? '. ' + r.notes : ''), device: '', source: r.source_doc, fromResult: true, exact: !!(fp && r.fingerprint === fp) }; }
+    });
+    if (best) return best;
+    ORULES.rules.forEach(function (r) {
       if (r.group !== gid || (r.vendor && r.vendor !== v)) return;
       if (r.osMatch && os.indexOf(r.osMatch) !== 0) return;
-      var s = (i < ORULES.local.length ? 100 : 0) + (r.vendor ? 10 : 0) + (r.osMatch ? r.osMatch.length : 0);
+      var s = (r.vendor ? 10 : 0) + (r.osMatch ? r.osMatch.length : 0);
       if (s > bs) { bs = s; best = r; }
     });
     return best;
   }
+  /* origins worth trying, in order, when nothing is known; what was already tried and failed is left out */
+  function candidates(g) {
+    var v = deviceVendor(), tried = ORULES.local.filter(function (r) { return r.result === 'failed' && r.group === g.id && r.vendor === v; }).map(function (r) { return r.origin; });
+    var all = g.id === 'openconfig' ? ['', 'openconfig', 'rfc7951'] : ['rfc7951', '', 'openconfig', 'legacy'];
+    var cur = profileOf(g.id).origin; all = [cur].concat(all.filter(function (x) { return x !== cur; }));
+    return all.filter(function (x, i) { return all.indexOf(x) === i && (x === cur || tried.indexOf(x) < 0); });
+  }
+  function firstSelected(gid) { var a = Array.from(S.sel.values()).filter(function (i) { return i.group === gid; }); return a.length ? a[0] : null; }
+  function originLabel(gid) { var p = profileOf(gid); return p.origin ? 'origin ' + p.origin : 'no origin'; }
+  function ruleWords(p) { return (p.origin ? 'origin ' + p.origin : 'no origin') + (p.prefix === 'first' ? ' and the module name on the first element' : p.prefix === 'change' ? ' and the module name where the namespace changes' : ', no module name'); }
 
+  /* ---- save a confirmed result to the repo (needs a GitHub token with write access in Settings) */
+  function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function b64dec(s) { return decodeURIComponent(escape(atob(String(s).replace(/\s/g, '')))); }
+  function commitRow(row, tries) {
+    var tok = ($('fTok').value || '').trim();
+    if (!tok) return Promise.reject(new Error('no GitHub token in Settings'));
+    var url = 'https://api.github.com/repos/' + RES_REPO + '/contents/' + RES_PATH, H = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+    return fetch(url, { headers: H }).then(function (r) {
+      if (r.status === 404) return { sha: null, text: COLS.join(',') + '\n' };
+      if (!r.ok) throw new Error('GitHub HTTP ' + r.status + (r.status === 401 || r.status === 403 ? ' (check the token has write access to the repo)' : ''));
+      return r.json().then(function (j) { return { sha: j.sha, text: b64dec(j.content) }; });
+    }).then(function (cur) {
+      var text = cur.text.replace(/\s*$/, '') + '\n' + csvLine(row) + '\n';
+      var body = { message: 'Add tested origin result: ' + row.vendor + ' ' + row.group + ' ' + (row.origin || 'no origin'), content: b64enc(text), branch: 'main' };
+      if (cur.sha) body.sha = cur.sha;
+      return fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify(body) }).then(function (r) {
+        if ((r.status === 409 || r.status === 422) && (tries || 0) < 1) return commitRow(row, (tries || 0) + 1);
+        if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
+        try { localStorage.removeItem(RESULTS_KEY); } catch (e) { /* ignore */ }
+      });
+    });
+  }
+  function newRow(g, result, extra) {
+    var it = firstSelected(g.id), p = profileOf(g.id);
+    var row = { vendor: deviceVendor(), platform: platformName(), os_version: osVersion(), group: g.id, origin: p.origin, module_prefix: p.prefix, result: result,
+      tested_path: it ? itemPath(it) : '', encoding: ($('cEnc').value || '').toUpperCase(), gnmi_version: S.caps.gnmiVersion || '', fingerprint: fingerprint(), error_text: '', source_doc: '', tested_on: new Date().toISOString().slice(0, 10), notes: '' };
+    var rl = originRuleFor(g.id); if (rl && rl.source) row.source_doc = rl.source;
+    return Object.assign(row, extra || {});
+  }
+  function approve(g) {
+    var row = newRow(g, 'worked');
+    ORULES.local = ORULES.local.filter(function (r) { return !(r.group === g.id && r.vendor === row.vendor && r.result === 'worked' && r.os_version === row.os_version); });
+    ORULES.local.push(row); lsSet(LOCAL_KEY, ORULES.local); delete S.profiles[g.id];
+    ORULES.saveMsg = 'Saved in this browser. Saving to the repo...'; renderOutput(); renderOrigin();
+    commitRow(row).then(function () { ORULES.saveMsg = 'Saved to the repo (' + RES_PATH + '). Next time this device shows the result straight away.'; }, function (e) { ORULES.saveMsg = 'Saved in this browser only: ' + e.message + '. Use "Download results" and add the file to the repo.'; }).then(renderOrigin);
+  }
+  function tryNext(g) {
+    var cands = candidates(g), cur = profileOf(g.id).origin, nxt = cands.filter(function (x) { return x !== cur; })[0];
+    ORULES.local.push(newRow(g, 'failed', { notes: 'marked as not working in the path finder' })); lsSet(LOCAL_KEY, ORULES.local);
+    if (nxt == null) { ORULES.saveMsg = 'No more origins to suggest for ' + g.label + '. Check the vendor notes below or edit the origin by hand.'; renderOrigin(); return; }
+    S.profiles[g.id] = { origin: nxt, prefix: nxt === '' ? 'none' : 'first' }; ORULES.saveMsg = '';
+    renderOutput(); renderOrigin();
+  }
+
+  /* ---- the visible section */
   function renderOrigin() {
-    var card = $('originCard'); if (!card) return;
-    card.hidden = !S.caps; if (!S.caps) return;
+    var card = $('sOrigin'); if (!card) return;
+    card.hidden = !S.caps;
+    var oldChip = $('originChip'); if (oldChip) oldChip.remove();
+    if (!S.caps) return;
+    var v = deviceVendor(), fp = fingerprint();
     var info = $('rulesInfo'); info.textContent = '';
-    info.appendChild(document.createTextNode('Rules: ' + ORULES.rules.length + ' from the ' + ORULES.from + (ORULES.updated ? ', updated ' + ORULES.updated : '') + (ORULES.local.length ? ', plus ' + ORULES.local.length + ' you confirmed' : '') + '. '));
-    var rf = h('button', { class: 'btn small', type: 'button', text: ORULES.busy ? 'Refreshing...' : 'Refresh', title: 'Download the latest shared rules from GitHub' });
+    info.appendChild(document.createTextNode('Device ' + fp + '. Rules: ' + ORULES.rules.length + ' (' + ORULES.from + '), saved results: ' + ORULES.rows.length + ' (' + ORULES.rowsFrom + ')' + (ORULES.local.length ? ', in this browser: ' + ORULES.local.length : '') + '. '));
+    var rf = h('button', { class: 'btn small', type: 'button', text: ORULES.busy ? 'Refreshing...' : 'Refresh', title: 'Download the latest rules and results from GitHub' });
     rf.disabled = ORULES.busy; rf.addEventListener('click', function () { loadRules(true); });
     info.appendChild(rf);
     if (ORULES.err) info.appendChild(h('div', { class: 'notice warn', text: ORULES.err }));
+
+    /* what this device needs, in plain words, before the table */
+    var ban = $('originBanner'); ban.textContent = '';
+    var needs = [], unknown = [], exact = false;
+    S.groups.forEach(function (g) {
+      var rl = originRuleFor(g.id), p = profileOf(g.id);
+      if (rl && rl.exact) exact = true;
+      if (!rl) unknown.push(g); else if (p.origin || p.prefix === 'first') needs.push({ g: g, p: p, rl: rl });
+    });
+    if (exact) ban.appendChild(h('div', { class: 'notice ok', text: 'This exact device (same models and versions, fingerprint ' + fp + ') has a saved result. The rules below were loaded from it.' }));
+    needs.forEach(function (x) {
+      ban.appendChild(h('div', { class: 'notice' + (x.rl.status === 'tested' || x.rl.status === 'documented' ? ' ok' : ' warn') }, h('strong', { text: x.g.label + ' (' + x.g.models.length + ' models): ' }),
+        'paths are written with ' + ruleWords(x.p) + '. ', h('span', { class: 'muted', text: (STATUS[x.rl.status] || ['unverified'])[0] + '.' })));
+    });
+    unknown.forEach(function (g) {
+      ban.appendChild(h('div', { class: 'notice warn' }, h('strong', { text: g.label + ' (' + g.models.length + ' models): ' }),
+        'no saved result or documented rule for this vendor yet. Suggested to try, in this order: ' + candidates(g).map(function (x) { return x === '' ? 'no origin' : x; }).join(', ') + '. Select a path from this group, test it on the device, then confirm below.'));
+    });
+    var main = needs.filter(function (x) { return x.p.origin; })[0];
+    var cs = $('capsSummary'); if (main && cs) cs.appendChild(h('span', { class: 'chip acc', id: 'originChip', text: 'Needs origin ' + main.p.origin, title: 'See "Origin and module name" below' }));
+
     var box = $('originRows'); box.textContent = '';
     var t = h('table'), tb = h('tbody');
-    t.appendChild(h('thead', null, h('tr', null, h('th', { text: 'Models from' }), h('th', { text: 'Origin' }), h('th', { text: 'Module name' }), h('th', { text: 'Status' }), h('th', { text: '' }))));
+    t.appendChild(h('thead', null, h('tr', null, h('th', { text: 'Models from' }), h('th', { text: 'Origin' }), h('th', { text: 'Module name' }), h('th', { text: 'Status' }), h('th', { text: 'Test and save' }))));
     S.groups.forEach(function (g) {
       var rule = originRuleFor(g.id), p = profileOf(g.id), edited = !!S.profiles[g.id];
       var o = h('input', { type: 'text', value: p.origin, placeholder: 'none', list: 'originList', style: 'width:100px', 'aria-label': 'Origin for ' + g.label });
@@ -2118,29 +2254,39 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
       [['first', 'On first element'], ['change', 'When namespace changes'], ['none', 'Not used']].forEach(function (x) { var op = h('option', { value: x[0], text: x[1] }); if (x[0] === p.prefix) op.selected = true; pre.appendChild(op); });
       var apply = function () { S.profiles[g.id] = { origin: o.value.trim(), prefix: pre.value }; renderOutput(); renderOrigin(); };
       o.addEventListener('change', apply); pre.addEventListener('change', apply);
-      var st = edited ? ['edited by you', 'warn'] : rule ? (STATUS[rule.status] || ['unverified', 'warn']) : ['not researched', 'warn'];
-      var why = edited ? 'You changed this. It is used in the paths but not saved as a rule until you click "Worked on my device".' : rule ? (rule.evidence || '') + (rule.device ? ' Device: ' + rule.device + '.' : '') : 'Built-in guess. No vendor documentation or device test is recorded for this combination.';
-      var ok = h('button', { class: 'btn small', type: 'button', text: 'Worked on my device', title: 'Remember this origin for this vendor and software version so it is used next time' });
-      ok.addEventListener('click', function () {
-        var cur = profileOf(g.id), os = osVersion();
-        ORULES.local = ORULES.local.filter(function (r) { return !(r.group === g.id && r.vendor === deviceVendor() && (r.osMatch || '') === os); });
-        ORULES.local.push({ vendor: deviceVendor(), group: g.id, osMatch: os, origin: cur.origin, prefix: cur.prefix, status: 'tested', evidence: 'Confirmed by you with a real Get on your device.', device: os ? 'software ' + os : '', source: '', checked: new Date().toISOString().slice(0, 10) });
-        lsSet(LOCAL_KEY, ORULES.local); delete S.profiles[g.id]; renderOutput(); renderOrigin();
-      });
-      var links = rule && rule.source ? h('a', { href: rule.source, target: '_blank', rel: 'noopener', text: 'source' }) : '';
-      tb.appendChild(h('tr', null, h('td', null, h('strong', { text: g.label }), h('div', { class: 'muted small', text: g.models.length + ' model' + (g.models.length === 1 ? '' : 's') })),
-        h('td', null, o), h('td', null, pre), h('td', null, chip(st[0], st[1], why), h('div', { class: 'muted small', text: why.length > 110 ? why.slice(0, 107) + '...' : why }), links), h('td', null, ok)));
+      var st = edited ? ['changed, not tested yet', 'warn'] : rule ? (STATUS[rule.status] || ['unverified', 'warn']) : ['not researched', 'warn'];
+      var why = edited ? 'You or "Didn\'t work" changed this. Test it on the device, then click Worked on my device.' : rule ? (rule.evidence || '') : 'Built-in guess. No documentation or device result is recorded for this vendor.';
+      var hints = ORULES.hints.filter(function (x) { return x.group === g.id; });
+      var tcell = h('td');
+      var it = firstSelected(g.id);
+      tcell.appendChild(h('div', { class: 'muted small', text: it ? 'Test this path on the device:' : 'Select a path from this group above, then test it on the device.' }));
+      if (it) tcell.appendChild(h('div', { class: 'mono small', style: 'word-break:break-all;margin:2px 0 4px', text: itemPath(it) }));
+      var ok = h('button', { class: 'btn small primary', type: 'button', text: 'Worked on my device', title: 'Save this origin for this vendor, version and device so it is used and shown next time' });
+      ok.disabled = !it; ok.addEventListener('click', function () { approve(g); });
+      var bad = h('button', { class: 'btn small', type: 'button', text: "Didn't work, try next", title: 'Switch to the next suggested origin' });
+      bad.disabled = !it; bad.addEventListener('click', function () { tryNext(g); });
+      tcell.appendChild(h('div', { class: 'row', style: 'gap:6px' }, ok, bad));
+      var left = h('td', null, h('strong', { text: g.label }), h('div', { class: 'muted small', text: g.models.length + ' model' + (g.models.length === 1 ? '' : 's') }));
+      var stc = h('td', null, chip(st[0], st[1], why), h('div', { class: 'muted small', text: why.length > 150 ? why.slice(0, 147) + '...' : why }));
+      if (rule && rule.source) stc.appendChild(h('a', { href: rule.source, target: '_blank', rel: 'noopener', text: 'source' }));
+      hints.forEach(function (x) { stc.appendChild(h('div', { class: 'muted small', style: 'margin-top:4px' }, 'Note: ' + x.text + ' ', x.source ? h('a', { href: x.source, target: '_blank', rel: 'noopener', text: 'source' }) : '')); });
+      tb.appendChild(h('tr', null, left, h('td', null, o), h('td', null, pre), stc, tcell));
     });
     t.appendChild(tb); box.appendChild(t);
+    var msg = $('originMsg'); msg.textContent = ORULES.saveMsg || '';
     $('originExport').disabled = !ORULES.local.length;
   }
   $('osVer').addEventListener('input', function () { renderOutput(); renderOrigin(); });
+  $('platform').addEventListener('input', function () { renderOrigin(); });
   $('originExport').addEventListener('click', function () {
-    if (ORULES.local.length) download('origin-rules.mine.json', JSON.stringify({ schema: 1, updated: new Date().toISOString().slice(0, 10), rules: ORULES.local }, null, 2) + '\n', 'application/json');
+    if (!ORULES.local.length) return;
+    download('origin-results.mine.csv', COLS.join(',') + '\n' + ORULES.local.map(csvLine).join('\n') + '\n', 'text/csv');
   });
+  var _renderOutput2 = renderOutput;
+  renderOutput = function () { _renderOutput2.apply(this, arguments); renderOrigin(); };
   var _renderUsecases2 = renderUsecases;
   renderUsecases = function () { _renderUsecases2.apply(this, arguments); renderOrigin(); };
-  window.__GP_RULES = ORULES;
+  window.__GP_RULES = ORULES; window.__GP_ORIGIN = { parseCsv: parseCsv, csvLine: csvLine, fingerprint: fingerprint, commitRow: commitRow };
   setTimeout(function () { loadRules(false); }, 400);
 
   function pathsText() { return Array.from(new Set(Array.from(S.sel.values()).map(itemPath))).join('\n'); }
@@ -2396,7 +2542,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     /* ---------------------------------------------------------------- saved settings (this browser only; never the password or the GitHub token) */
   (function () {
     var KEY = 'gpf.v1';
-    var FIELDS = ['cAddr', 'cPort', 'cUser', 'cTls', 'cCa', 'cSplit', 'cEnc', 'cKeys', 'cHide', 'ucOc', 'modFilter', 'pathQ', 'pathGrp', 'osVer'];
+    var FIELDS = ['cAddr', 'cPort', 'cUser', 'cTls', 'cCa', 'cSplit', 'cEnc', 'cKeys', 'cHide', 'ucOc', 'modFilter', 'pathQ', 'pathGrp', 'osVer', 'platform'];
     var ready = false, timer = null;
     function read() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
     function save() {
