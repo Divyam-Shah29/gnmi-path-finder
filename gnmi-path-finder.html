@@ -327,7 +327,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     <a class="step" href="#s1" id="st1"><b>1</b>Capabilities</a>
     <a class="step" href="#s2" id="st2"><b>2</b>Sources</a>
     <a class="step" href="#s3" id="st3"><b>3</b>Metrics and paths</a>
-    <a class="step" href="#s4" id="st4"><b>4</b>Commands</a>
+    <a class="step" href="#s4" id="st4"><b>4</b>Selected paths</a>
   </nav>
   <div class="loadbar" id="loadbar" hidden><i></i></div>
   <div class="banner" id="rateBanner" role="status" hidden></div>
@@ -403,21 +403,24 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   </section>
   </div>
 
-  <aside class="card panel" id="s4" aria-label="Selected paths and gnmic commands">
-    <h2><span class="n">4</span><span class="ttl">Commands</span></h2>
+  <aside class="card panel" id="s4" aria-label="Selected paths">
+    <h2><span class="n">4</span><span class="ttl">Selected paths</span></h2>
     <div class="body">
       <div id="selSummary" class="row"></div>
       <div class="row actions">
-        <button class="btn primary" id="copyBtn" type="button">Copy commands</button>
-        <button class="btn" id="dlSh" type="button">Download .sh</button>
+        <button class="btn primary" id="copyBtn" type="button">Copy paths</button>
         <button class="btn" id="saveTpl" type="button">Save template</button>
         <label class="btn" style="cursor:pointer">Load template<input type="file" id="loadTpl" accept=".json" style="display:none"></label>
         <span class="spacer"></span><button class="btn small" id="clearSel" type="button">Clear selection</button>
       </div>
-      <pre class="out" id="cmdOut" aria-label="Generated gnmic commands">Select some paths to see commands here.</pre>
+      <pre class="out" id="cmdOut" hidden style="display:none"></pre>
       <div id="notes"></div>
       <details class="sec" open>
-        <summary>Connection and command layout</summary>
+        <summary>Path format</summary>
+        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">List keys<select id="cKeys"><option value="omit">Omit (all entries)</option><option value="star">[key=*]</option><option value="placeholder">[key=&lt;key&gt;]</option></select></label></div>
+        <p class="muted small" style="margin:2px 0 8px">How list keys are written in a path. Use [key=*] to pick every entry of a list.</p>
+        <div hidden>
+        
         <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">Device address<input type="text" id="cAddr" placeholder="192.0.2.10"></label><label class="f" style="width:90px">Port<input type="number" id="cPort" value="50052"></label></div>
         <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">Username<input type="text" id="cUser" placeholder="admin"></label>
           <label class="f" style="flex:1">TLS<select id="cTls"><option value="insecure">Plain text (--insecure)</option><option value="skip-verify">TLS, skip verify</option><option value="tls-ca">TLS with CA file</option></select></label></div>
@@ -425,11 +428,11 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
         <p class="muted small" style="margin:2px 0 10px">The password is always written as <span class="mono">'&lt;password&gt;'</span>. Replace it when you run the command; it is never stored here.</p>
         <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">Commands<select id="cSplit"><option value="one">One command, all paths</option><option value="each">One command per path</option><option value="chunk">Chunks of 10 paths</option></select></label>
           <label class="f" style="flex:1">Encoding<select id="cEnc"><option value="json_ietf">json_ietf (recommended)</option><option value="json">json</option></select></label></div>
-        <div class="row" style="margin-bottom:6px"><label class="f" style="flex:1">List keys<select id="cKeys"><option value="omit">Omit (all entries)</option><option value="star">[key=*]</option><option value="placeholder">[key=&lt;key&gt;]</option></select></label></div>
+        <div class="row" style="margin-bottom:6px"></div>
         <label class="row small"><input type="checkbox" id="cHide"> Start with a space so the shell does not save it in history</label>
+        </div>
         <details><summary>Origin and prefix rules per source</summary><div id="profiles" class="small"></div></details>
       </details>
-      <h3>Selected paths</h3>
       <div id="selTable"></div>
     </div>
   </aside>
@@ -1541,7 +1544,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     var crumb = h('nav', { class: 'vcrumb', 'aria-label': 'Path of the current node' });
     var pathText = h('span', { class: 'mono vpath', text: 'Hover or focus a node to see its gNMI path.' });
     var copyPath = h('button', { class: 'btn small', type: 'button', text: 'Copy path', disabled: 'disabled' });
-    var copyCmd = h('button', { class: 'btn small', type: 'button', text: 'Copy one command', disabled: 'disabled', title: 'One gnmic get command for this path, using the connection fields in step 4' });
+    var copyCmd = h('button', { class: 'btn small', type: 'button', text: 'Copy one command', disabled: 'disabled', style: 'display:none', title: 'One gnmic get command for this path, using the connection fields in step 4' });
     var pathbar = h('div', { class: 'pathbar' }, pathText, h('div', { class: 'row vact' }, copyPath, copyCmd));
     v.appendChild(crumb); v.appendChild(pathbar);
     v.appendChild(h('div', { class: 'vhint muted small', text: 'Keyboard: Up and Down move, Right expands, Left collapses, Space ticks, Enter copies the path, A selects all leaves below, N clears them.' }));
@@ -2000,7 +2003,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   function renderOutput() {
     var items = Array.from(S.sel.values());
     var out = $('cmdOut');
-    out.textContent = items.length ? commandText() : 'Select some paths to see commands here.';
+    out.textContent = '';
     $('selSummary').textContent = '';
     $('selSummary').appendChild(chip(items.length + ' path' + (items.length === 1 ? '' : 's') + ' selected', items.length ? 'ok' : ''));
     var groups = new Set(items.map(function (i) { return i.group; }));
@@ -2116,7 +2119,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
       var apply = function () { S.profiles[g.id] = { origin: o.value.trim(), prefix: pre.value }; renderOutput(); renderOrigin(); };
       o.addEventListener('change', apply); pre.addEventListener('change', apply);
       var st = edited ? ['edited by you', 'warn'] : rule ? (STATUS[rule.status] || ['unverified', 'warn']) : ['not researched', 'warn'];
-      var why = edited ? 'You changed this. It is used in the commands but not saved as a rule until you click "Worked on my device".' : rule ? (rule.evidence || '') + (rule.device ? ' Device: ' + rule.device + '.' : '') : 'Built-in guess. No vendor documentation or device test is recorded for this combination.';
+      var why = edited ? 'You changed this. It is used in the paths but not saved as a rule until you click "Worked on my device".' : rule ? (rule.evidence || '') + (rule.device ? ' Device: ' + rule.device + '.' : '') : 'Built-in guess. No vendor documentation or device test is recorded for this combination.';
       var ok = h('button', { class: 'btn small', type: 'button', text: 'Worked on my device', title: 'Remember this origin for this vendor and software version so it is used next time' });
       ok.addEventListener('click', function () {
         var cur = profileOf(g.id), os = osVersion();
@@ -2140,14 +2143,15 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   window.__GP_RULES = ORULES;
   setTimeout(function () { loadRules(false); }, 400);
 
+  function pathsText() { return Array.from(new Set(Array.from(S.sel.values()).map(itemPath))).join('\n'); }
   $('copyBtn').addEventListener('click', function () {
-    var t = commandText(); if (!S.sel.size) return;
-    var done = function () { var b = $('copyBtn'); b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy commands'; }, 1400); };
+    var t = pathsText(); if (!S.sel.size) return;
+    var done = function () { var b = $('copyBtn'); b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy paths'; }, 1400); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); }); else { fallbackCopy(t); done(); }
   });
   function fallbackCopy(t) { var ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove(); }
   function download(name, text, type) { var a = h('a', { href: URL.createObjectURL(new Blob([text], { type: type })), download: name }); document.body.appendChild(a); a.click(); a.remove(); }
-  $('dlSh').addEventListener('click', function () { if (S.sel.size) download('gnmi-get.sh', '#!/bin/sh\n# Generated by gNMI Path Finder. Replace <password> before running.\n' + commandText() + '\n', 'text/x-shellscript'); });
+  /* no script download */ void ( function () { if (S.sel.size) download('gnmi-get.sh', '#!/bin/sh\n# Generated by gNMI Path Finder. Replace <password> before running.\n' + commandText() + '\n', 'text/x-shellscript'); });
   $('clearSel').addEventListener('click', function () { S.sel.clear(); renderOutput(); refreshViewerChecks(); });
   $('saveTpl').addEventListener('click', function () {
     var tpl = { app: 'gnmi-path-finder', version: 1, saved: new Date().toISOString(), vendor: S.caps ? GP.guessVendor(S.caps.models) : '',

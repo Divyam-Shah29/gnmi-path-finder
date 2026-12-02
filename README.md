@@ -1,6 +1,6 @@
 # gNMI Path Finder
 
-A single-file HTML page. Paste the output of `gnmic capabilities` from a device and it helps you find the gNMI paths to monitor and builds `gnmic get` commands. You choose the paths; the page only searches and suggests.
+A single-file HTML page. Paste the output of `gnmic capabilities` from a device and it helps you find the gNMI paths to monitor and lists the paths you pick. You choose the paths; the page only searches and suggests.
 
 Open `gnmi-path-finder.html` in a browser. No server and no install.
 
