@@ -2067,7 +2067,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   var RAW = 'https://raw.githubusercontent.com/Divyam-Shah29/gnmi-path-finder/main/rules/';
   var RES_REPO = 'Divyam-Shah29/gnmi-path-finder', RES_PATH = 'rules/origin-results.csv';
   var RULES_KEY = 'gpf.rules.v1', RESULTS_KEY = 'gpf.results.v1', LOCAL_KEY = 'gpf.localresults.v1', CACHE_TTL = 6 * 3600 * 1000;
-  var COLS = ['vendor', 'platform', 'os_version', 'group', 'origin', 'module_prefix', 'result', 'tested_path', 'encoding', 'gnmi_version', 'fingerprint', 'error_text', 'source_doc', 'tested_on', 'notes'];
+  var COLS = ['vendor', 'platform', 'os_version', 'group', 'origin', 'module_prefix', 'encoding', 'gnmi_version', 'source_doc'];
   var ORULES = { rules: {"schema":1,"updated":"2026-12-02","about":"Which gNMI origin and module-name prefix to use for a path. One rule per device vendor + model group (+ optional OS release prefix). status: tested = worked on a real device; documented = the vendor guide states the origin; example-only = the guide shows it in an example but does not state a rule; unverified = a guess. Combinations with no rule fall back to the page's built-in guess and are shown as 'not researched'. See docs/research-notes.md for what was checked and not found.","rules":[{"vendor":"Cisco IOS XE","group":"cisco-xe","osMatch":"","origin":"rfc7951","prefix":"first","status":"tested","evidence":"Cisco-IOS-XE-process-cpu-oper returned data with origin rfc7951 and the module name on the first element. The Cisco guide does not state this; it was found by testing.","device":"Catalyst 9300-24T, IOS XE 17.15.04","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Cisco IOS XE","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Section 'gNMI Namespace': a blank origin behaves like openconfig and the path carries no module name.","device":"","source":"https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html","checked":"2026-12-02"},{"vendor":"Arista","group":"arista","osMatch":"","origin":"eos_native","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests with origin eos_native are processed as native path requests. Example: eos_native:/Kernel/proc/cpu/utilization/total. Native paths are Sysdb/Smash style, with no YANG module prefix. Needs the OCTA eos-native provider under management api gnmi.","device":"","source":"https://aristanetworks.github.io/openmgmt/configuration/openconfig","checked":"2026-12-02"},{"vendor":"Arista","group":"openconfig","osMatch":"","origin":"","prefix":"none","status":"documented","evidence":"Arista OpenMgmt: requests without the eos_native origin are treated as OpenConfig. The example path interfaces/interface[name=Ethernet1]/state/admin-status has no origin and no module prefix.","device":"","source":"https://aristanetworks.github.io/openmgmt/examples/gnmi-clients/gnmic","checked":"2026-12-02"},{"vendor":"Juniper","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"documented","evidence":"Junos telemetry guide: when the origin is unspecified it defaults to openconfig, and setting it explicitly is recommended. Example paths such as /interfaces/interface[name='lo0']/state have no module prefix.","device":"","source":"https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"nokia-srl","osMatch":"","origin":"","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: the origin defaults to native. The guide does not state whether the first path element needs the srl_nokia-... module name; a response example shows module-prefixed names.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"},{"vendor":"Nokia SR Linux","group":"openconfig","osMatch":"","origin":"openconfig","prefix":"none","status":"example-only","evidence":"SR Linux gNMI guide: clients can specify an origin such as openconfig in the path prefix. The guide does not describe a module-name rule for OpenConfig paths.","device":"","source":"https://documentation.nokia.com/srlinux/25-7/books/system-mgmt/gnmi.html","checked":"2026-12-02"}],"hints":[{"group":"cisco-xr","text":"IOS XR documents the native module name as the gNMI origin (example origin Cisco-IOS-XR-pfi-im-cmd-oper with plain path elements). This page cannot build that form yet, so test it by hand.","source":"https://www.cisco.com/c/en/us/td/docs/iosxr/ncs5500/programmability/24xx/configuration/guide/b-programmability-cg-ncs5500-24xx/use-grpc-protocol-to-define-network-operations-with-data-models.html"},{"group":"cisco-nx","text":"NX-OS lists the origins DME, DEVICE and OPENCONFIG for Subscribe and says origin is optional. A rule for Get on native paths was not found; try a blank origin first, then DEVICE. OpenConfig and device paths cannot be mixed in one request.","source":"https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/104x/programmability/cisco-nexus-9000-series-nx-os-programmability-guide-104x/m-gnmi.html"},{"group":"juniper","text":"Junos defaults to the openconfig origin and recommends setting it explicitly. The origin for native Junos paths is not stated in the pages that were read; genstate paths use the genstate origin.","source":"https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-telemetry/topics/concept/dial-in-telemetry.html"},{"group":"nokia-sros","text":"The SR OS gRPC guide does not describe an origin; its examples use paths without a module name. Test with a blank origin.","source":"https://documentation.nokia.com/sr/25-7/7x50-shared/system-management/grpc.html"},{"group":"nvidia","text":"The Cumulus Linux gNMI page shows no origin flag and paths without a module name. NVOS was not covered.","source":"https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Monitoring-and-Troubleshooting/gNMI-Streaming"},{"group":"huawei","text":"No Huawei gNMI page was found that states an origin. Test a blank origin, then the module name as prefix.","source":""}]}, hints: [], from: 'built-in copy', updated: '', rows: [], rowsFrom: 'built-in copy', local: [], busy: false, err: '', saveMsg: '' };
   ORULES.updated = ORULES.rules.updated; ORULES.hints = ORULES.rules.hints || []; ORULES.rules = ORULES.rules.rules;
   var STATUS = { tested: ['tested on a device', 'ok'], documented: ['documented', 'ok'], 'example-only': ['example only', 'warn'], unverified: ['unverified', 'warn'] };
@@ -2095,12 +2095,14 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   function csvCell(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function csvLine(o) { return COLS.map(function (k) { return csvCell(o[k]); }).join(','); }
   function validRow(r) { return r && r.group && typeof r.origin === 'string' && ['first', 'change', 'none'].indexOf(r.module_prefix) >= 0 && (r.result === 'worked' || r.result === 'failed'); }
-  ORULES.rows = parseCsv("vendor,platform,os_version,group,origin,module_prefix,result,tested_path,encoding,gnmi_version,fingerprint,error_text,source_doc,tested_on,notes\nCisco IOS XE,Catalyst 9300-24T,17.15.04,cisco-xe,rfc7951,first,worked,rfc7951:/Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization,JSON_IETF,0.7.0,,,https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html,,Found by testing; the Cisco guide does not state that native paths need rfc7951.\n").filter(validRow);
+  /* the file holds only results that worked; rows kept in this browser also remember what failed (never written to the file) */
+  function parseRows(text) { return parseCsv(text).map(function (r) { if (!r.result) r.result = 'worked'; return r; }).filter(validRow); }
+  ORULES.rows = parseRows("vendor,platform,os_version,group,origin,module_prefix,encoding,gnmi_version,source_doc\nCisco IOS XE,Catalyst 9300-24T,17.15.04,cisco-xe,rfc7951,first,JSON_IETF,0.7.0,https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html\n");
   ORULES.local = (lsGet(LOCAL_KEY) || []).filter(validRow);
   function validRules(d) { return d && Array.isArray(d.rules) && d.rules.every(function (r) { return r && typeof r.group === 'string' && typeof r.origin === 'string' && ['first', 'change', 'none'].indexOf(r.prefix) >= 0; }); }
   (function () {
     var c = lsGet(RULES_KEY); if (c && c.data && validRules(c.data)) { ORULES.rules = c.data.rules; ORULES.hints = c.data.hints || []; ORULES.updated = c.data.updated || ''; ORULES.from = 'saved copy from GitHub'; }
-    var r = lsGet(RESULTS_KEY); if (r && typeof r.text === 'string') { ORULES.rows = parseCsv(r.text).filter(validRow); ORULES.rowsFrom = 'saved copy from GitHub'; }
+    var r = lsGet(RESULTS_KEY); if (r && typeof r.text === 'string') { ORULES.rows = parseRows(r.text); ORULES.rowsFrom = 'saved copy from GitHub'; }
   })();
 
   function timed(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timed out')); }, ms || 6000); })]); }
@@ -2115,7 +2117,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     var p2 = timed(fetch(RAW + 'origin-results.csv', { cache: 'no-cache' }).then(function (x) { if (!x.ok) throw new Error('results file HTTP ' + x.status); return x.text(); })).then(function (t) {
       var hd = String(t).split(/\r?\n/)[0];
       if (!/\bvendor\b/.test(hd) || !/\bgroup\b/.test(hd) || !/\borigin\b/.test(hd)) throw new Error('the results file has an unexpected format');
-      var rows = parseCsv(t);
+      var rows = parseRows(t);
       ORULES.rows = rows.filter(validRow); ORULES.rowsFrom = 'GitHub'; lsSet(RESULTS_KEY, { t: Date.now(), text: t });
     });
     return Promise.all([p1.catch(function (e) { return e; }), p2.catch(function (e) { return e; })]).then(function (res) {
@@ -2129,22 +2131,17 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   function deviceVendor() { return S.caps ? GP.guessVendor(S.caps.models) : ''; }
   function osVersion() { return ($('osVer').value || '').trim(); }
   function platformName() { return ($('platform').value || '').trim(); }
-  function fingerprint() {
-    if (!S.caps) return '';
-    var s = S.caps.models.map(function (m) { return m.name + '@' + (m.version || ''); }).sort().join('|'), h32 = 2166136261, i;
-    for (i = 0; i < s.length; i++) { h32 ^= s.charCodeAt(i); h32 = Math.imul(h32, 16777619) >>> 0; }
-    return ('00000000' + h32.toString(16)).slice(-8);
-  }
   function osClose(a, b) { return !!a && !!b && (a.indexOf(b) === 0 || b.indexOf(a) === 0); }
 
   /* ---- the best answer for one model group: your results, saved results, documented rules */
   function originRuleFor(gid) {
-    var v = deviceVendor(), os = osVersion(), fp = fingerprint(), best = null, bs = -1;
+    var v = deviceVendor(), os = osVersion(), pf = platformName().toLowerCase(), best = null, bs = -1;
     ORULES.local.concat(ORULES.rows).forEach(function (r, i) {
       if (r.result !== 'worked' || r.group !== gid || r.vendor !== v) return;
       if (r.os_version && os && !osClose(r.os_version, os)) return;
-      var s = 200 + (fp && r.fingerprint === fp ? 100 : 0) + (i < ORULES.local.length ? 20 : 0) + (r.os_version && os ? (r.os_version === os ? 10 : 5) : 0);
-      if (s > bs) { bs = s; best = { origin: r.origin, prefix: r.module_prefix, status: 'tested', evidence: 'Worked' + (r.platform ? ' on ' + r.platform : '') + (r.os_version ? ' ' + r.os_version : '') + (r.tested_path ? ' with ' + r.tested_path : '') + (r.notes ? '. ' + r.notes : ''), device: '', source: r.source_doc, fromResult: true, exact: !!(fp && r.fingerprint === fp) }; }
+      var samePlat = !!(pf && r.platform && r.platform.toLowerCase() === pf), sameOs = !!(os && r.os_version === os);
+      var s = 200 + (samePlat ? 15 : 0) + (i < ORULES.local.length ? 20 : 0) + (r.os_version && os ? (sameOs ? 10 : 5) : 0);
+      if (s > bs) { bs = s; best = { origin: r.origin, prefix: r.module_prefix, status: 'tested', evidence: 'Worked' + (r.platform ? ' on ' + r.platform : '') + (r.os_version ? ' ' + r.os_version : '') + '.', device: '', source: r.source_doc, fromResult: true, exact: samePlat && sameOs, platform: r.platform, os: r.os_version }; }
     });
     if (best) return best;
     ORULES.rules.forEach(function (r) {
@@ -2178,6 +2175,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
       if (!r.ok) throw new Error('GitHub HTTP ' + r.status + (r.status === 401 || r.status === 403 ? ' (check the token has write access to the repo)' : ''));
       return r.json().then(function (j) { return { sha: j.sha, text: b64dec(j.content) }; });
     }).then(function (cur) {
+      if (cur.text.split(/\r?\n/).indexOf(csvLine(row)) >= 0) return 'exists';
       var text = cur.text.replace(/\s*$/, '') + '\n' + csvLine(row) + '\n';
       var body = { message: 'Add tested origin result: ' + row.vendor + ' ' + row.group + ' ' + (row.origin || 'no origin'), content: b64enc(text), branch: 'main' };
       if (cur.sha) body.sha = cur.sha;
@@ -2185,13 +2183,14 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
         if ((r.status === 409 || r.status === 422) && (tries || 0) < 1) return commitRow(row, (tries || 0) + 1);
         if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
         try { localStorage.removeItem(RESULTS_KEY); } catch (e) { /* ignore */ }
+        return 'saved';
       });
     });
   }
   function newRow(g, result, extra) {
-    var it = firstSelected(g.id), p = profileOf(g.id);
-    var row = { vendor: deviceVendor(), platform: platformName(), os_version: osVersion(), group: g.id, origin: p.origin, module_prefix: p.prefix, result: result,
-      tested_path: it ? itemPath(it) : '', encoding: ($('cEnc').value || '').toUpperCase(), gnmi_version: S.caps.gnmiVersion || '', fingerprint: fingerprint(), error_text: '', source_doc: '', tested_on: new Date().toISOString().slice(0, 10), notes: '' };
+    var p = profileOf(g.id);
+    var row = { vendor: deviceVendor(), platform: platformName(), os_version: osVersion(), group: g.id, origin: p.origin, module_prefix: p.prefix,
+      encoding: ($('cEnc').value || '').toUpperCase(), gnmi_version: S.caps.gnmiVersion || '', source_doc: '', result: result };
     var rl = originRuleFor(g.id); if (rl && rl.source) row.source_doc = rl.source;
     return Object.assign(row, extra || {});
   }
@@ -2200,11 +2199,11 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     ORULES.local = ORULES.local.filter(function (r) { return !(r.group === g.id && r.vendor === row.vendor && r.result === 'worked' && r.os_version === row.os_version); });
     ORULES.local.push(row); lsSet(LOCAL_KEY, ORULES.local); delete S.profiles[g.id];
     ORULES.saveMsg = 'Saved in this browser. Saving to the repo...'; renderOutput(); renderOrigin();
-    commitRow(row).then(function () { ORULES.saveMsg = 'Saved to the repo (' + RES_PATH + '). Next time this device shows the result straight away.'; }, function (e) { ORULES.saveMsg = 'Saved in this browser only: ' + e.message + '. Use "Download results" and add the file to the repo.'; }).then(renderOrigin);
+    commitRow(row).then(function (how) { ORULES.saveMsg = how === 'exists' ? 'This result is already in the repo (' + RES_PATH + '), nothing to add.' : 'Saved to the repo (' + RES_PATH + '). Next time this device shows the result straight away.'; },function (e) { ORULES.saveMsg = 'Saved in this browser only: ' + e.message + '. Use "Download results" and add the file to the repo.'; }).then(renderOrigin);
   }
   function tryNext(g) {
     var cands = candidates(g), cur = profileOf(g.id).origin, nxt = cands.filter(function (x) { return x !== cur; })[0];
-    ORULES.local.push(newRow(g, 'failed', { notes: 'marked as not working in the path finder' })); lsSet(LOCAL_KEY, ORULES.local);
+    ORULES.local.push(newRow(g, 'failed')); lsSet(LOCAL_KEY, ORULES.local);
     if (nxt == null) { ORULES.saveMsg = 'No more origins to suggest for ' + g.label + '. Check the vendor notes below or edit the origin by hand.'; renderOrigin(); return; }
     S.profiles[g.id] = { origin: nxt, prefix: nxt === '' ? 'none' : 'first' }; ORULES.saveMsg = '';
     renderOutput(); renderOrigin();
@@ -2216,9 +2215,8 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     card.hidden = !S.caps;
     var oldChip = $('originChip'); if (oldChip) oldChip.remove();
     if (!S.caps) return;
-    var v = deviceVendor(), fp = fingerprint();
     var info = $('rulesInfo'); info.textContent = '';
-    info.appendChild(document.createTextNode('Device ' + fp + '. Rules: ' + ORULES.rules.length + ' (' + ORULES.from + '), saved results: ' + ORULES.rows.length + ' (' + ORULES.rowsFrom + ')' + (ORULES.local.length ? ', in this browser: ' + ORULES.local.length : '') + '. '));
+    info.appendChild(document.createTextNode('Rules: ' + ORULES.rules.length + ' (' + ORULES.from + '), saved results: ' + ORULES.rows.length + ' (' + ORULES.rowsFrom + ')' + (ORULES.local.length ? ', in this browser: ' + ORULES.local.length : '') + '. '));
     var rf = h('button', { class: 'btn small', type: 'button', text: ORULES.busy ? 'Refreshing...' : 'Refresh', title: 'Download the latest rules and results from GitHub' });
     rf.disabled = ORULES.busy; rf.addEventListener('click', function () { loadRules(true); });
     info.appendChild(rf);
@@ -2226,13 +2224,13 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
 
     /* what this device needs, in plain words, before the table */
     var ban = $('originBanner'); ban.textContent = '';
-    var needs = [], unknown = [], exact = false;
+    var needs = [], unknown = [], exact = null;
     S.groups.forEach(function (g) {
       var rl = originRuleFor(g.id), p = profileOf(g.id);
-      if (rl && rl.exact) exact = true;
+      if (rl && rl.exact) exact = rl;
       if (!rl) unknown.push(g); else if (p.origin || p.prefix === 'first') needs.push({ g: g, p: p, rl: rl });
     });
-    if (exact) ban.appendChild(h('div', { class: 'notice ok', text: 'This exact device (same models and versions, fingerprint ' + fp + ') has a saved result. The rules below were loaded from it.' }));
+    if (exact) ban.appendChild(h('div', { class: 'notice ok', text: 'A saved result exists for this device model and software version (' + exact.platform + ', ' + exact.os + '). The rules below were loaded from it.' }));
     needs.forEach(function (x) {
       ban.appendChild(h('div', { class: 'notice' + (x.rl.status === 'tested' || x.rl.status === 'documented' ? ' ok' : ' warn') }, h('strong', { text: x.g.label + ' (' + x.g.models.length + ' models): ' }),
         'paths are written with ' + ruleWords(x.p) + '. ', h('span', { class: 'muted', text: (STATUS[x.rl.status] || ['unverified'])[0] + '.' })));
@@ -2274,19 +2272,20 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     });
     t.appendChild(tb); box.appendChild(t);
     var msg = $('originMsg'); msg.textContent = ORULES.saveMsg || '';
-    $('originExport').disabled = !ORULES.local.length;
+    $('originExport').disabled = !worked().length;
   }
+  function worked() { return ORULES.local.filter(function (r) { return r.result === 'worked'; }); }
   $('osVer').addEventListener('input', function () { renderOutput(); renderOrigin(); });
   $('platform').addEventListener('input', function () { renderOrigin(); });
   $('originExport').addEventListener('click', function () {
-    if (!ORULES.local.length) return;
-    download('origin-results.mine.csv', COLS.join(',') + '\n' + ORULES.local.map(csvLine).join('\n') + '\n', 'text/csv');
+    if (!worked().length) return;
+    download('origin-results.mine.csv', COLS.join(',') + '\n' + worked().map(csvLine).join('\n') + '\n', 'text/csv');
   });
   var _renderOutput2 = renderOutput;
   renderOutput = function () { _renderOutput2.apply(this, arguments); renderOrigin(); };
   var _renderUsecases2 = renderUsecases;
   renderUsecases = function () { _renderUsecases2.apply(this, arguments); renderOrigin(); };
-  window.__GP_RULES = ORULES; window.__GP_ORIGIN = { parseCsv: parseCsv, csvLine: csvLine, fingerprint: fingerprint, commitRow: commitRow };
+  window.__GP_RULES = ORULES; window.__GP_ORIGIN = { parseCsv: parseCsv, csvLine: csvLine, commitRow: commitRow };
   setTimeout(function () { loadRules(false); }, 400);
 
   function pathsText() { return Array.from(new Set(Array.from(S.sel.values()).map(itemPath))).join('\n'); }
@@ -2492,41 +2491,6 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     });
     secSets.appendChild(ul);
     right.appendChild(secSets);
-
-    /* (5) likely partial support (deviation modules) */
-    var devs = models.filter(function (m) { return /-deviation$/.test(m.name); });
-    if (devs.length) {
-      var areas = [], others = [];
-      devs.forEach(function (m) {
-        var a = (m.name.match(/openconfig-(.+?)-deviation$/) || [])[1];
-        if (a) { if (areas.indexOf(a) < 0) areas.push(a); } else others.push(m.name);
-      });
-      areas.sort();
-      var secDev = h('div', { class: 'cov-sec' }, h('h3', { text: 'Likely partial support' }));
-      secDev.appendChild(h('div', { class: 'notice warn', text: devs.length + ' deviation module' + (devs.length > 1 ? 's were' : ' was') + ' found. They describe where this device differs from the standard models, so the matching OpenConfig paths are probably only partly supported here; native -oper models are safer.' }));
-      if (areas.length) {
-        secDev.appendChild(h('div', { class: 'muted small', style: 'margin-top:8px', text: 'OpenConfig areas covered by deviations:' }));
-        var wrap = h('div', { class: 'cov-areas' });
-        areas.forEach(function (a) { wrap.appendChild(chip(a, 'warn')); });
-        secDev.appendChild(wrap);
-      }
-      if (others.length) secDev.appendChild(h('div', { class: 'muted small', style: 'margin-top:8px', text: 'Other deviation modules: ' + others.slice(0, 5).join(', ') + (others.length > 5 ? ', ...' : '') }));
-      right.appendChild(secDev);
-    }
-
-    /* (6) plain-language warnings */
-    var warns = [];
-    if (!enc.length) warns.push(['warn', 'No supported encodings were found in the output, so the encoding cannot be checked.']);
-    else if (!hasIetf) warns.push(['warn', 'This device does not list JSON_IETF. Set the encoding to json in step 4.']);
-    if (hasProto) warns.push(['', 'PROTO is listed. Cisco IOS XE 17.15 accepts it for Subscribe only, so use json_ietf for Get commands.']);
-    missingAll.forEach(function (x) {
-      if (!x.names.length) return;
-      warns.push(['warn', x.names.length + ' model' + (x.names.length > 1 ? 's' : '') + ' from ' + x.g.label + ' ' + (x.names.length > 1 ? 'are' : 'is') + ' not in the selected release (' + x.names.slice(0, 4).join(', ') + (x.names.length > 4 ? ', ...' : '') + '). Try another release or Auto-detect.']);
-    });
-    var secWarn = h('div', { class: 'cov-sec' }, h('h3', { text: 'Things to know' }));
-    if (!warns.length) secWarn.appendChild(h('div', { class: 'notice ok', text: 'No problems found so far.' }));
-    warns.forEach(function (w) { secWarn.appendChild(h('div', { class: 'notice' + (w[0] ? ' ' + w[0] : ''), style: 'margin-top:6px', text: w[1] })); });
-    right.appendChild(secWarn);
 
     body.appendChild(cols);
   }

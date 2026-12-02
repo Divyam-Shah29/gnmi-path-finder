@@ -16,10 +16,10 @@ Live page: https://divyam-shah29.github.io/gnmi-path-finder/
 
 ## How the origin is found (no manual lookup)
 
-When you paste Capabilities the page works out the device vendor and fingerprint (a hash of every model name and version), then answers in this order:
+When you paste Capabilities the page works out the device vendor from the model names. With the device model and software version you type, it answers in this order:
 
 1. A result you saved in this browser
-2. `rules/origin-results.csv`: a device tested before. An exact fingerprint match wins, then the same vendor, model group and software version.
+2. `rules/origin-results.csv`: a device tested before. The same vendor, model group and software version match; the same device model (platform) wins over the others.
 3. `rules/origin-rules.json`: what the vendor documentation says
 4. The page's built-in guess, shown as *not researched* with the origins to try, in order
 
@@ -27,7 +27,7 @@ The answer is shown in the **Origin and module name** card (always visible) and 
 
 ## Saving a result
 
-Select one path from a model group, test it on the device, then click **Worked on my device**. With a GitHub token that has write access (Settings, kept only until the tab closes) the row is committed to `rules/origin-results.csv`. Without a token the row is kept in the browser and **Download results** gives you a CSV to add to the repo. **Didn't work, try next** moves to the next origin and remembers the one that failed.
+Select one path from a model group, test it on the device, then click **Worked on my device**. With a GitHub token that has write access (Settings, kept only until the tab closes) the row is committed to `rules/origin-results.csv`. Without a token the row is kept in the browser and **Download results** gives you a CSV to add to the repo. **Didn't work, try next** moves to the next origin and remembers the one that failed in your browser.
 
 ### Columns of `rules/origin-results.csv`
 
@@ -39,15 +39,11 @@ Select one path from a model group, test it on the device, then click **Worked o
 | group | Model group id, e.g. `cisco-xe`, `openconfig` |
 | origin | Origin used, empty for none |
 | module_prefix | `first` (module name on the first element), `change`, or `none` |
-| result | `worked` or `failed` |
-| tested_path | The path that was tested |
 | encoding | Encoding used |
 | gnmi_version | gNMI version from Capabilities |
-| fingerprint | Hash of the device's model list, to recognise the same device again |
-| error_text | Error returned, for failed rows |
 | source_doc | Documentation link, if any |
-| tested_on | Date |
-| notes | Free text |
+
+Only results that worked are written to the file. A row that is already in the file is not added twice. Attempts marked *Didn't work* are kept only in your browser so the same origin is not suggested again.
 
 ## Notes
 - Nothing is sent anywhere except requests to GitHub for YANG files, the two rules files, and (only when you click save with a token) one commit to this repo. Passwords are never stored; the token is kept in memory only.

@@ -1,2 +1,2 @@
-vendor,platform,os_version,group,origin,module_prefix,result,tested_path,encoding,gnmi_version,fingerprint,error_text,source_doc,tested_on,notes
-Cisco IOS XE,Catalyst 9300-24T,17.15.04,cisco-xe,rfc7951,first,worked,rfc7951:/Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization,JSON_IETF,0.7.0,,,https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html,,Found by testing; the Cisco guide does not state that native paths need rfc7951.
+vendor,platform,os_version,group,origin,module_prefix,encoding,gnmi_version,source_doc
+Cisco IOS XE,Catalyst 9300-24T,17.15.04,cisco-xe,rfc7951,first,JSON_IETF,0.7.0,https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/prog/configuration/1715/b_1715_programmability_cg/m_1715_prog_gnmi.html
