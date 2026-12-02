@@ -311,6 +311,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
 .selgrp summary .btn{margin-left:auto}
 .selgrp table{margin-top:6px}
 .originrows table{width:100%}.originrows td{vertical-align:top;padding:6px 8px}.originrows .chip{white-space:nowrap}#originBanner .notice{margin:4px 0}
+main{grid-template-columns:minmax(0,1fr)!important;max-width:1180px}
 </style>
 </head>
 <body>
@@ -327,7 +328,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     <a class="step" href="#s1" id="st1"><b>1</b>Capabilities</a>
     <a class="step" href="#s2" id="st2"><b>2</b>Sources</a>
     <a class="step" href="#s3" id="st3"><b>3</b>Metrics and paths</a>
-    <a class="step" href="#s4" id="st4"><b>4</b>Selected paths</a>
+    <a class="step" href="#s4" id="st4" hidden style="display:none"><b>4</b>Selected paths</a>
   </nav>
   <div class="loadbar" id="loadbar" hidden><i></i></div>
   <div class="banner" id="rateBanner" role="status" hidden></div>
@@ -389,7 +390,6 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     <div class="body grid2 s3grid">
       <div>
         <h3 style="margin:0 0 4px;font-size:14px">Find paths</h3>
-        <p class="muted small" style="margin:0 0 8px">Type what you want to monitor. The page lists matching paths from your device models, with the exact gNMI path under each. You tick the ones you want; nothing is selected for you.</p>
         <input type="text" id="pathQ" placeholder="for example cpu, in-octets, temperature, mac  (press / to jump here)" aria-label="Search paths" autocomplete="off" style="width:100%">
         <div class="topics" id="topicChips" aria-label="Topics that fill the search box"></div>
         <div class="row small" style="margin:6px 0;gap:10px"><label class="muted">Source <select id="pathGrp" aria-label="Limit results to one source"><option value="">All sources</option></select></label><span class="muted" id="pathCount"></span></div>
@@ -409,7 +409,7 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
   </section>
   </div>
 
-  <aside class="card panel" id="s4" aria-label="Selected paths">
+  <aside class="card panel" id="s4" aria-label="Selected paths" hidden style="display:none">
     <h2><span class="n">4</span><span class="ttl">Selected paths</span></h2>
     <div class="body">
       <div id="selSummary" class="row"></div>
@@ -1920,7 +1920,6 @@ mark.hl{background:rgba(255,213,0,.45);color:inherit;border-radius:3px;padding:0
     $('idxBtn').hidden = !(S.groups.some(function (g) { return g.status === 'ready' && !S.bulk.has(g.id); }));
     if (!q) {
       $('pathCount').textContent = '';
-      res.appendChild(h('div', { class: 'empty', text: 'Type what you want to monitor, or pick a topic. Matching paths from your device models appear here and you tick the ones you want. Nothing is selected for you.' }));
       return;
     }
     var toks = q.split(/\s+/).filter(Boolean), gf = $('pathGrp').value, hits = [];
